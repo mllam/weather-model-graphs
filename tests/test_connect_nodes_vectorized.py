@@ -30,12 +30,12 @@ def _assert_edge_attrs_valid(G, G_source, G_target):
         expected_vdiff = pos_u - pos_v
         expected_len = np.linalg.norm(expected_vdiff)
 
-        assert np.isclose(data["len"], expected_len, atol=1e-10), (
-            f"Edge ({u},{v}): len={data['len']}, expected={expected_len}"
-        )
-        assert np.allclose(data["vdiff"], expected_vdiff, atol=1e-10), (
-            f"Edge ({u},{v}): vdiff={data['vdiff']}, expected={expected_vdiff}"
-        )
+        assert np.isclose(
+            data["len"], expected_len, atol=1e-10
+        ), f"Edge ({u},{v}): len={data['len']}, expected={expected_len}"
+        assert np.allclose(
+            data["vdiff"], expected_vdiff, atol=1e-10
+        ), f"Edge ({u},{v}): vdiff={data['vdiff']}, expected={expected_vdiff}"
 
 
 def test_nearest_neighbour_one_edge_per_target():
@@ -44,7 +44,9 @@ def test_nearest_neighbour_one_edge_per_target():
 
     for node in target.nodes:
         preds = list(G.predecessors(node))
-        assert len(preds) == 1, f"Target {node} has {len(preds)} predecessors, expected 1"
+        assert (
+            len(preds) == 1
+        ), f"Target {node} has {len(preds)} predecessors, expected 1"
         assert preds[0] in source.nodes
 
     _assert_edge_attrs_valid(G, source, target)
@@ -58,14 +60,16 @@ def test_nearest_neighbours_at_most_k_per_target(k):
     )
 
     # Precondition: fixture must have enough source nodes for all targets to get exactly k
-    assert source.number_of_nodes() >= k, "fixture too small; test precondition violated"
+    assert (
+        source.number_of_nodes() >= k
+    ), "fixture too small; test precondition violated"
 
     for node in target.nodes:
         preds = list(G.predecessors(node))
         # source has 25 nodes >= max k=8, so every target always gets exactly k neighbours
-        assert len(preds) == k, (
-            f"Target {node} has {len(preds)} predecessors, expected exactly {k}"
-        )
+        assert (
+            len(preds) == k
+        ), f"Target {node} has {len(preds)} predecessors, expected exactly {k}"
         for p in preds:
             assert p in source.nodes
 
@@ -81,9 +85,9 @@ def test_within_radius_all_edges_within_dist(max_dist):
     assert G.number_of_edges() > 0, f"Expected edges with max_dist={max_dist}, got 0"
 
     for u, v, data in G.edges(data=True):
-        assert data["len"] <= max_dist + 1e-10, (
-            f"Edge ({u},{v}) len={data['len']} exceeds max_dist={max_dist}"
-        )
+        assert (
+            data["len"] <= max_dist + 1e-10
+        ), f"Edge ({u},{v}) len={data['len']} exceeds max_dist={max_dist}"
 
     _assert_edge_attrs_valid(G, source, target)
 

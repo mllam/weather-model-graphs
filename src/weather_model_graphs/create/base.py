@@ -574,9 +574,9 @@ def connect_nodes_across_graphs(
         raise NotImplementedError(method)
 
     # Vectorized edge attribute computation
-    xy_src = xy_source[source_indices]        # (N_edges, 2)
-    xy_tgt = xy_target_all[target_indices]    # (N_edges, 2)
-    vdiffs = xy_src - xy_tgt                  # (N_edges, 2)
+    xy_src = xy_source[source_indices]  # (N_edges, 2)
+    xy_tgt = xy_target_all[target_indices]  # (N_edges, 2)
+    vdiffs = xy_src - xy_tgt  # (N_edges, 2)
     lengths = np.linalg.norm(vdiffs, axis=1)  # (N_edges,)
 
     G_connect = networkx.DiGraph()

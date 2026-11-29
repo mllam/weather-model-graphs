@@ -9,6 +9,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixes
 
+- Fix incorrect source-node mapping in `connect_nodes_across_graphs` where KDTree
+  was built from insertion-order nodes but indices resolved against sorted nodes,
+  silently creating wrong edges
+  [\#82](https://github.com/mllam/weather-model-graphs/issues/82),
+  [\#142](https://github.com/mllam/weather-model-graphs/pull/142) @Raj-Taware
+- Fix `TypeError: 'numpy.int64' object is not iterable` crash in
+  `connect_nodes_across_graphs` when using `method="nearest_neighbours"` with
+  `max_num_neighbours=1`
+  [\#83](https://github.com/mllam/weather-model-graphs/issues/83),
+  [\#142](https://github.com/mllam/weather-model-graphs/pull/142) @Raj-Taware
 - Relax `torch-geometric` floor in `pytorch` optional dependencies from
   `>=2.5.3` to `>=2.3.1` to restore compatibility with `neural-lam`.
   [\#152](https://github.com/mllam/weather-model-graphs/pull/152), @harshitthek
@@ -88,20 +98,6 @@ benchmarks (to support future runtime optimisation work).
 - add `nb-clean` to `pre-commit` config to ensure that committed jupyter
   notebooks have empty output cells (to keep notebook filesizes at minimum),
   [\#146](https://github.com/mllam/weather-model-graphs/pull/146), @leifdenby
-
-### Fixed
-
-- Fix incorrect source-node mapping in `connect_nodes_across_graphs` where KDTree
-  was built from insertion-order nodes but indices resolved against sorted nodes,
-  silently creating wrong edges
-  [\#82](https://github.com/mllam/weather-model-graphs/issues/82),
-  [\#142](https://github.com/mllam/weather-model-graphs/pull/142) @Raj-taware
-
-- Fix `TypeError: 'numpy.int64' object is not iterable` crash in
-  `connect_nodes_across_graphs` when using `method="nearest_neighbours"` with
-  `max_num_neighbours=1`
-  [\#83](https://github.com/mllam/weather-model-graphs/issues/83),
-  [\#142](https://github.com/mllam/weather-model-graphs/pull/142) @Raj-taware
 
 ## [v0.3.0](https://github.com/mllam/weather-model-graphs/releases/tag/v0.3.0)
 
