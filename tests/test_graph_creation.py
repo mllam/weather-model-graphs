@@ -204,7 +204,7 @@ def test_create_decode_mask(kind):
     xy = test_utils.create_fake_irregular_coords(100)
     fn_name = f"create_{kind}_graph"
     fn = getattr(wmg.create.archetype, fn_name)
-    # \~= 20 mesh nodes in bottom layer in each direction
+    # ~= 20 mesh nodes in bottom layer in each direction
     mesh_node_distance = 0.05
 
     unfiltered_graph = fn(coords=xy, mesh_node_distance=mesh_node_distance)
