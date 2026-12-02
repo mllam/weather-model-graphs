@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased](https://github.com/mllam/weather-model-graphs/compare/v0.4.0...HEAD)
 
+### Added
+
+- Add `crop_to_grid_nodes_convex_hull` option (in `mesh_layout_kwargs` and the
+  `keisler` and `oskarsson_hierarchical` archetypes) to remove mesh nodes lying
+  more than one mesh node spacing outside the convex hull of the grid
+  coordinates. Not yet supported for `flat_multiscale` (GraphCast) graphs.
+  [\#58](https://github.com/mllam/weather-model-graphs/pull/58), @AdMub
+
 ### Fixes
 
 - Relax `torch-geometric` floor in `pytorch` optional dependencies from

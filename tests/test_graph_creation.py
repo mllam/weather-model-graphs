@@ -267,3 +267,108 @@ def test_edgeless_nodes_preservation_in_different_graphs(
         G_source=graph_source, G_target=graph_target, method=method, **method_kwargs
     )
     assert set(graph.nodes) == set(graph_source.nodes) | set(graph_target.nodes)
+
+
+@pytest.mark.parametrize("kind", ["keisler", "oskarsson_hierarchical"])
+def test_convex_hull_cropping_supported_archetypes(kind):
+    import numpy as np
+
+    from weather_model_graphs.create.archetype import (
+        create_keisler_graph,
+        create_oskarsson_hierarchical_graph,
+    )
+
+    # Create a large 'L' shape.
+    coords = []
+    for x in range(11):
+        for y in range(11):
+            if x <= 5 or y <= 5:
+                coords.append([x, y])
+    coords = np.array(coords)
+
+    # Select the correct function based on the parameter
+    fn = (
+        create_keisler_graph
+        if kind == "keisler"
+        else create_oskarsson_hierarchical_graph
+    )
+
+    # Create graphs
+    graph_no_crop = fn(coords, mesh_node_distance=1)
+    graph_crop = fn(
+        coords,
+        mesh_node_distance=1,
+        crop_to_grid_nodes_convex_hull=True,
+    )
+
+    # Extract component
+    num_mesh_nodes_no_crop = len(
+        [n for n, d in graph_no_crop.nodes(data=True) if d.get("type") == "mesh"]
+    )
+    num_mesh_nodes_crop = len(
+        [n for n, d in graph_crop.nodes(data=True) if d.get("type") == "mesh"]
+    )
+
+    assert num_mesh_nodes_crop < num_mesh_nodes_no_crop
+
+
+def test_convex_hull_cropping_graphcast_error():
+    import numpy as np
+    import pytest
+
+    from weather_model_graphs.create.archetype import create_graphcast_graph
+
+    coords = np.array([[0, 0], [1, 0], [0, 1]])
+
+    # Verify that attempting to crop a GraphCast architecture throws our specific ValueError
+    with pytest.raises(ValueError, match="not supported for 'flat_multiscale'"):
+        create_graphcast_graph(
+            coords,
+            mesh_node_distance=1,
+            crop_to_grid_nodes_convex_hull=True,
+        )
+
+
+def test_convex_hull_cropping_preserves_boundary_g2m_connections():
+    # Circular grid to exercise connections near the hull boundary.
+    axis = np.arange(-20, 21)
+    xx, yy = np.meshgrid(axis, axis)
+    coords = np.column_stack((xx.ravel(), yy.ravel()))
+    coords = coords[np.sum(coords**2, axis=1) <= 20**2]
+
+    kwargs = dict(
+        coords=coords,
+        mesh_node_distance=4,
+        return_components=True,
+    )
+    uncropped = wmg.create.archetype.create_keisler_graph(**kwargs)
+    cropped = wmg.create.archetype.create_keisler_graph(
+        **kwargs,
+        crop_to_grid_nodes_convex_hull=True,
+    )
+
+    def g2m_edges_by_position(components):
+        g2m = components["g2m"]
+        return {
+            (
+                tuple(g2m.nodes[source]["pos"]),
+                tuple(g2m.nodes[target]["pos"]),
+            )
+            for source, target in g2m.edges
+        }
+
+    def connected_grid_positions(components):
+        g2m = components["g2m"]
+        return {
+            tuple(g2m.nodes[node]["pos"])
+            for node, data in g2m.nodes(data=True)
+            if data["type"] == "grid" and g2m.out_degree(node) > 0
+        }
+
+    grid_positions = {tuple(pos) for pos in coords}
+    assert connected_grid_positions(uncropped) == grid_positions
+    assert connected_grid_positions(cropped) == grid_positions
+    assert g2m_edges_by_position(cropped) == g2m_edges_by_position(uncropped)
+
+    # Pruning should still remove nodes that are well beyond the hull.
+    assert cropped["m2m"].number_of_nodes() < uncropped["m2m"].number_of_nodes()
