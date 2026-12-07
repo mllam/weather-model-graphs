@@ -147,8 +147,9 @@ def create_all_graph_components(
     - "within_radius": Find all neighbours in grid within an absolute distance
         of `max_dist` or relative distance of `rel_max_dist` from each node in mesh.
         `rel_max_dist` is relative to the longest edge in the mesh, so a suitable
-        value depends on `mesh_layout`: for "rectilinear" the longest edge is the
-        diagonal and 0.51 reaches every grid node, but for "triangular" all edges
+        value depends on `mesh_layout`: for "rectilinear" with the default
+        "8-star" pattern the longest edge is the diagonal and 0.51 reaches every
+        grid node (with "4-star" it does not), but for "triangular" all edges
         have length `mesh_node_spacing` and a grid node can be
         `mesh_node_spacing / sqrt(3)` from its nearest mesh node, so use
         `rel_max_dist >= 1 / sqrt(3)` (about 0.58, e.g. 0.6). With 0.51 on a
