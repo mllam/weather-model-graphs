@@ -144,6 +144,8 @@ def create_all_graph_components(
 
     mesh_layout_kwargs (for mesh_layout="rectilinear"):
     - mesh_node_spacing: float, distance between mesh nodes in coordinate units.
+    - crop_to_grid_nodes_convex_hull: bool, crop outside the convex hull of the
+      grid coordinates, allowing a buffer of one mesh node spacing.
     - refinement_factor: int, refinement factor between levels
       (for multi-level and hierarchical mesh graphs, default: 3)
     - max_num_refinement_levels: int, maximum number of mesh levels
@@ -288,6 +290,35 @@ def create_all_graph_components(
             f"mesh_layout='{mesh_layout}' is not yet supported. "
             "Currently only 'rectilinear' is implemented."
         )
+
+    # Keep a buffer around the hull so boundary grid nodes retain g2m connections.
+    if mesh_layout_kwargs.get("crop_to_grid_nodes_convex_hull", False):
+        # flat_multiscale still assumes a complete rectangular mesh when merging levels.
+        # See #145 for the position-based refactor.
+        if m2m_connectivity == "flat_multiscale":
+            raise ValueError(
+                "crop_to_grid_nodes_convex_hull is currently not supported for "
+                "'flat_multiscale' (GraphCast) architectures because they assume "
+                "a regular rectangular grid."
+            )
+
+        hull = scipy.spatial.ConvexHull(xy)
+        normals = hull.equations[:, :-1]
+        offsets = hull.equations[:, -1]
+
+        def _crop(g):
+            outside = [
+                node
+                for node, pos in g.nodes(data="pos")
+                if np.any(normals @ pos + offsets > mesh_node_spacing)
+            ]
+            g.remove_nodes_from(outside)
+            return g
+
+        if isinstance(G_mesh_coords, list):
+            G_mesh_coords = [_crop(g) for g in G_mesh_coords]
+        else:
+            G_mesh_coords = _crop(G_mesh_coords)
 
     # -----------------------------------------------------------------------
     # Step 2: Connectivity creation — converts mesh primitives to directed graph
