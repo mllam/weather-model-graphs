@@ -256,10 +256,7 @@ def _split_q_by_prefix(q: "Q") -> "dict[str, Q]":
         If no recognized prefix is found, or if a single leaf dict contains
         keys from more than one prefix.
     """
-    # Note: this handles the common shallow Q trees used in practice (1-2 levels,
-    # single connector, root-level negation). Deeply nested trees with inner
-    # negations or mixed connectors at different levels are not a realistic use
-    # case for graph filtering and are not explicitly supported.
+
     def _walk(node_q):
         rewritten = {}
         for child in node_q.children:
@@ -269,7 +266,7 @@ def _split_q_by_prefix(q: "Q") -> "dict[str, Q]":
                     if prefix not in rewritten:
                         new_q = Q()
                         new_q.connector = node_q.connector
-                        new_q.negated = child.negated
+                        new_q.negated = node_q.negated
                         new_q.children = []
                         rewritten[prefix] = new_q
                     rewritten[prefix].children.append(child_subtree)
@@ -289,7 +286,7 @@ def _split_q_by_prefix(q: "Q") -> "dict[str, Q]":
                 if prefix not in rewritten:
                     new_q = Q()
                     new_q.connector = node_q.connector
-                    new_q.negated = False
+                    new_q.negated = node_q.negated
                     new_q.children = []
                     rewritten[prefix] = new_q
                 rewritten[prefix].children.append(stripped)
@@ -299,10 +296,6 @@ def _split_q_by_prefix(q: "Q") -> "dict[str, Q]":
 
     if not result:
         raise ValueError("Q args must contain at least one 'node__' or 'edge__' key.")
-
-    # Apply root-level negation to each split subtree root
-    for split_q in result.values():
-        split_q.negated = q.negated
 
     return result
 
