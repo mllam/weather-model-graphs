@@ -8,6 +8,7 @@ used to represent the encode-process-decode steps respectively. These are create
 function uses `connect_nodes_across_graphs` to connect nodes across the component graphs.
 """
 
+import warnings
 from typing import Dict, Iterable, List, Tuple, Union
 
 import networkx
@@ -28,9 +29,18 @@ from .mesh.connectivity.flat import (
     create_flat_singlescale_from_coordinates,
 )
 from .mesh.connectivity.hierarchical import create_hierarchical_from_coordinates
-from .mesh.coords import (
-    create_multirange_2d_mesh_primitives,
-    create_single_level_2d_mesh_primitive,
+from .mesh.layout import MESH_LAYOUT_OPTIONS
+from .mesh.layout.rectilinear import (
+    create_multirange_2d_mesh_primitives as create_multirange_2d_rectilinear_mesh_primitives,
+)
+from .mesh.layout.rectilinear import (
+    create_single_level_2d_mesh_primitive as create_single_level_2d_rectilinear_mesh_primitive,
+)
+from .mesh.layout.triangular import (
+    create_multirange_2d_mesh_primitives as create_multirange_2d_triangular_mesh_primitives,
+)
+from .mesh.layout.triangular import (
+    create_single_level_2d_mesh_primitive as create_single_level_2d_triangular_mesh_primitive,
 )
 
 
@@ -135,14 +145,28 @@ def create_all_graph_components(
     - "nearest_neighbour": Find the nearest neighbour in grid for each node in mesh
     - "nearest_neighbours": Find the `max_num_neighbours` nearest neighbours in grid for each node in mesh
     - "within_radius": Find all neighbours in grid within an absolute distance
-        of `max_dist` or relative distance of `rel_max_dist` from each node in mesh
+        of `max_dist` or relative distance of `rel_max_dist` from each node in mesh.
+        `rel_max_dist` is relative to the longest edge in the mesh, so a suitable
+        value depends on `mesh_layout`: for "rectilinear" with the default
+        "8-star" pattern the longest edge is the diagonal and 0.51 reaches every
+        grid node (with "4-star" it does not), but for "triangular" all edges
+        have length `mesh_node_spacing` and a grid node can be
+        `mesh_node_spacing / sqrt(3)` from its nearest mesh node, so use
+        `rel_max_dist >= 1 / sqrt(3)` (about 0.58, e.g. 0.6). With 0.51 on a
+        triangular mesh some grid nodes get no g2m edge.
 
     mesh_layout:
     - "rectilinear": Uniform regular grid with ``mesh_node_spacing`` resolution.
       Produces an undirected mesh primitive with 4-star (cardinal) and
       8-star (cardinal + diagonal) spatial adjacency edges.
+    - "triangular": Regular triangular lattice with ``mesh_node_spacing``
+      resolution. Uses ``networkx.triangular_lattice_graph`` to produce
+      equilateral triangles with 6-connectivity. ``mesh_node_spacing`` is the
+      distance between neighbouring mesh nodes, and the lattice is sized to
+      cover the domain, so the outermost mesh nodes can sit just outside it.
+      A CRS warning is emitted if ``graph_crs`` is geographic (lat/lon).
 
-    mesh_layout_kwargs (for mesh_layout="rectilinear"):
+    mesh_layout_kwargs (for mesh_layout="rectilinear" or "triangular"):
     - mesh_node_spacing: float, distance between mesh nodes in coordinate units.
     - crop_to_grid_nodes_convex_hull: bool, crop outside the convex hull of the
       grid coordinates, allowing a buffer of one mesh node spacing.
@@ -257,39 +281,87 @@ def create_all_graph_components(
     # -----------------------------------------------------------------------
     G_mesh_coords: Union[networkx.Graph, List[networkx.Graph]]
 
-    if mesh_layout == "rectilinear":
-        mesh_node_spacing = mesh_layout_kwargs.get(
-            "mesh_node_spacing"
-        ) or mesh_layout_kwargs.get("grid_spacing")
-        if mesh_node_spacing is None:
-            raise ValueError(
-                "mesh_layout='rectilinear' requires 'mesh_node_spacing' in "
-                "mesh_layout_kwargs (or 'mesh_node_distance' in "
-                "m2m_connectivity_kwargs for backward compatibility)."
-            )
+    # CRS warning for triangular layout in geographic coordinates
+    if (
+        mesh_layout == "triangular"
+        and graph_crs is not None
+        and graph_crs.is_geographic
+    ):
+        warnings.warn(
+            "mesh_layout='triangular' produces non-uniform physical spacing in "
+            "geographic coordinates. Consider mesh_layout='icosahedral' for "
+            "uniform coverage on a sphere.",
+            UserWarning,
+            stacklevel=2,
+        )
 
-        if m2m_connectivity == "flat":
-            # Single-level mesh
-            G_mesh_coords = create_single_level_2d_mesh_primitive(
+    # Validate mesh_layout and resolve the requested mesh node spacing once
+    # (shared by all m2m_connectivity modes and both layouts).
+    if mesh_layout not in MESH_LAYOUT_OPTIONS:
+        raise NotImplementedError(
+            f"mesh_layout='{mesh_layout}' is not yet supported. "
+            "Currently supported: "
+            f"{', '.join(repr(option) for option in MESH_LAYOUT_OPTIONS)}."
+        )
+
+    mesh_node_spacing = mesh_layout_kwargs.get(
+        "mesh_node_spacing"
+    ) or mesh_layout_kwargs.get("grid_spacing")
+    if mesh_node_spacing is None:
+        raise ValueError(
+            f"mesh_layout='{mesh_layout}' requires 'mesh_node_spacing' in "
+            "mesh_layout_kwargs (or 'mesh_node_distance' in "
+            "m2m_connectivity_kwargs for backward compatibility)."
+        )
+
+    # Pick the coordinate-creation function based on the mesh_layout value,
+    # nested inside the m2m_connectivity branch (single-level vs multi-level).
+    if m2m_connectivity == "flat":
+        # Single-level mesh primitive
+        if mesh_layout == "rectilinear":
+            G_mesh_coords = create_single_level_2d_rectilinear_mesh_primitive(
+                xy, mesh_node_spacing=mesh_node_spacing
+            )
+        elif mesh_layout == "triangular":
+            G_mesh_coords = create_single_level_2d_triangular_mesh_primitive(
                 xy, mesh_node_spacing=mesh_node_spacing
             )
         else:
-            # Multi-level mesh: build kwargs for create_multirange_2d_mesh_primitives
-            primitives_kwargs = dict(xy=xy, mesh_node_spacing=mesh_node_spacing)
-            if "refinement_factor" in mesh_layout_kwargs:
-                primitives_kwargs["interlevel_refinement_factor"] = mesh_layout_kwargs[
-                    "refinement_factor"
-                ]
-            if "max_num_refinement_levels" in mesh_layout_kwargs:
-                primitives_kwargs["max_num_levels"] = mesh_layout_kwargs[
-                    "max_num_refinement_levels"
-                ]
-            G_mesh_coords = create_multirange_2d_mesh_primitives(**primitives_kwargs)
+            # Unreachable via the MESH_LAYOUT_OPTIONS check above; guards
+            # against a layout being added to MESH_LAYOUT_OPTIONS without
+            # being wired into this dispatch.
+            raise NotImplementedError(
+                f"mesh_layout='{mesh_layout}' is not implemented for "
+                "single-level meshes (m2m_connectivity='flat')."
+            )
     else:
-        raise NotImplementedError(
-            f"mesh_layout='{mesh_layout}' is not yet supported. "
-            "Currently only 'rectilinear' is implemented."
-        )
+        # Multi-level mesh primitives (flat_multiscale or hierarchical)
+        primitives_kwargs = dict(xy=xy, mesh_node_spacing=mesh_node_spacing)
+        if "refinement_factor" in mesh_layout_kwargs:
+            primitives_kwargs["interlevel_refinement_factor"] = mesh_layout_kwargs[
+                "refinement_factor"
+            ]
+        if "max_num_refinement_levels" in mesh_layout_kwargs:
+            primitives_kwargs["max_num_levels"] = mesh_layout_kwargs[
+                "max_num_refinement_levels"
+            ]
+        if mesh_layout == "rectilinear":
+            G_mesh_coords = create_multirange_2d_rectilinear_mesh_primitives(
+                **primitives_kwargs
+            )
+        elif mesh_layout == "triangular":
+            G_mesh_coords = create_multirange_2d_triangular_mesh_primitives(
+                **primitives_kwargs
+            )
+        else:
+            # Unreachable via the MESH_LAYOUT_OPTIONS check above; guards
+            # against a layout being added to MESH_LAYOUT_OPTIONS without
+            # being wired into this dispatch.
+            raise NotImplementedError(
+                f"mesh_layout='{mesh_layout}' is not implemented for "
+                "multi-level meshes (m2m_connectivity="
+                "'flat_multiscale' or 'hierarchical')."
+            )
 
     # Keep a buffer around the hull so boundary grid nodes retain g2m connections.
     if mesh_layout_kwargs.get("crop_to_grid_nodes_convex_hull", False):
@@ -324,8 +396,9 @@ def create_all_graph_components(
     # Step 2: Connectivity creation — converts mesh primitives to directed graph
     # -----------------------------------------------------------------------
     if m2m_connectivity == "flat":
+        pattern = m2m_connectivity_kwargs.get("pattern", "8-star")
         graph_components["m2m"] = create_flat_singlescale_from_coordinates(
-            G_mesh_coords, **m2m_connectivity_kwargs
+            G_mesh_coords, pattern=pattern
         )
         grid_connect_graph = graph_components["m2m"]
 
@@ -333,8 +406,15 @@ def create_all_graph_components(
         # hierarchical mesh graph has three sub-graphs:
         # `m2m` (mesh-to-mesh), `mesh_up` (up edge connections) and
         # `mesh_down` (down edge connections)
+        hierarchical_kwargs = {}
+        intra_level = m2m_connectivity_kwargs.get("intra_level")
+        if intra_level is not None:
+            hierarchical_kwargs["intra_level"] = intra_level
+        inter_level = m2m_connectivity_kwargs.get("inter_level")
+        if inter_level is not None:
+            hierarchical_kwargs["inter_level"] = inter_level
         graph_components["m2m"] = create_hierarchical_from_coordinates(
-            G_mesh_coords, **m2m_connectivity_kwargs
+            G_mesh_coords, **hierarchical_kwargs
         )
         # Only connect grid to bottom level of hierarchy
         grid_connect_graph = split_graph_by_edge_attribute(
@@ -342,8 +422,9 @@ def create_all_graph_components(
         )[0]
 
     elif m2m_connectivity == "flat_multiscale":
+        pattern = m2m_connectivity_kwargs.get("pattern", "8-star")
         graph_components["m2m"] = create_flat_multiscale_from_coordinates(
-            G_mesh_coords, **m2m_connectivity_kwargs
+            G_mesh_coords, pattern=pattern
         )
         grid_connect_graph = graph_components["m2m"]
 
@@ -455,16 +536,18 @@ def connect_nodes_across_graphs(
         Graph containing the nodes in `G_source` and `G_target` and directed edges
         from nodes in `G_source` to nodes in `G_target`
     """
-    source_nodes_list = list(G_source.nodes)
+    source_nodes_list = sorted(G_source.nodes)
     target_nodes_list = list(G_target.nodes)
 
-    # build kd tree for source nodes (e.g. the mesh nodes when constructing m2g)
-    xy_source = np.array([G_source.nodes[node]["pos"] for node in G_source.nodes])
+    # build kd tree for source nodes; order must match source_nodes_list
+    xy_source = np.array([G_source.nodes[n]["pos"] for n in source_nodes_list])
     kdt_s = scipy.spatial.KDTree(xy_source)
 
-    # Determine method and perform checks once
-    # Conditionally define _find_neighbour_node_idxs_in_source_mesh for use in
-    # loop later
+    xy_target_all = np.array([G_target.nodes[n]["pos"] for n in target_nodes_list])
+    N_target = len(target_nodes_list)
+
+    # Validate arguments and run batch KDTree query for the chosen method.
+    # Each branch sets source_indices and target_indices (1-D, aligned).
     if method == "containing_rectangle":
         if (
             max_dist is not None
@@ -523,10 +606,9 @@ def connect_nodes_across_graphs(
             raise Exception(
                 "to use `nearest_neighbour` you should not set `max_dist`, `rel_max_dist`or `max_num_neighbours`"
             )
-
-        def _find_neighbour_node_idxs_in_source_mesh(xy_target):
-            neigh_idx = kdt_s.query(xy_target, 1)[1]
-            return [neigh_idx]
+        # Batch query: shape (N_target,)
+        source_indices = kdt_s.query(xy_target_all, 1)[1]
+        target_indices = np.arange(N_target)
 
     elif method == "nearest_neighbours":
         if max_num_neighbours is None:
@@ -537,10 +619,21 @@ def connect_nodes_across_graphs(
             raise Exception(
                 "to use `nearest_neighbours` you should not set `max_dist` or `rel_max_dist`"
             )
-
-        def _find_neighbour_node_idxs_in_source_mesh(xy_target):
-            neigh_idxs = kdt_s.query(xy_target, max_num_neighbours)[1]
-            return neigh_idxs
+        # KDTree.query pads missing neighbours with index len(source) when
+        # more neighbours are requested than there are source nodes, so clamp
+        # to the number of available source nodes
+        num_neighbours = min(max_num_neighbours, len(source_nodes_list))
+        if num_neighbours < max_num_neighbours:
+            logger.warning(
+                f"`max_num_neighbours={max_num_neighbours}` exceeds the number "
+                f"of source nodes ({len(source_nodes_list)}), connecting each "
+                f"target node to {num_neighbours} source node(s) instead"
+            )
+        # Batch query: shape (N_target, num_neighbours), or (N_target,) if
+        # num_neighbours == 1
+        neigh_idxs = kdt_s.query(xy_target_all, num_neighbours)[1]
+        source_indices = neigh_idxs.ravel()
+        target_indices = np.repeat(np.arange(N_target), num_neighbours)
 
     elif method == "within_radius":
         if max_num_neighbours is not None:
@@ -589,41 +682,37 @@ def connect_nodes_across_graphs(
                 "to use `witin_radius` method you shold set `max_dist` or `rel_max_dist"
             )
 
-        def _find_neighbour_node_idxs_in_source_mesh(xy_target):
-            neigh_idxs = kdt_s.query_ball_point(xy_target, query_dist)
-            return neigh_idxs
+        # Batch query: ragged because each target may have different neighbour count
+        neigh_idxs_ragged = kdt_s.query_ball_point(xy_target_all, query_dist)
+        counts = [len(row) for row in neigh_idxs_ragged]
+        target_indices = np.repeat(np.arange(N_target), counts)
+        nonempty_rows = [row for row in neigh_idxs_ragged if len(row) > 0]
+        source_indices = (
+            np.concatenate(nonempty_rows).astype(int)
+            if nonempty_rows
+            else np.array([], dtype=int)
+        )
 
     else:
         raise NotImplementedError(method)
+
+    # Vectorized edge attribute computation
+    xy_src = xy_source[source_indices]  # (N_edges, 2)
+    xy_tgt = xy_target_all[target_indices]  # (N_edges, 2)
+    vdiffs = xy_src - xy_tgt  # (N_edges, 2)
+    lengths = np.linalg.norm(vdiffs, axis=1)  # (N_edges,)
 
     G_connect = networkx.DiGraph()
     G_connect.add_nodes_from(sorted(G_source.nodes(data=True)))
     G_connect.add_nodes_from(sorted(G_target.nodes(data=True)))
 
-    # sort nodes by index
-    source_nodes_list = sorted(G_source.nodes)
-
-    # add edges
-    for target_node in target_nodes_list:
-        xy_target = G_target.nodes[target_node]["pos"]
-        neigh_idxs = _find_neighbour_node_idxs_in_source_mesh(xy_target)
-        for i in neigh_idxs:
-            source_node = source_nodes_list[i]
-            # add edge from source to target
-            G_connect.add_edge(source_node, target_node)
-            d = np.sqrt(
-                np.sum(
-                    (
-                        G_connect.nodes[source_node]["pos"]
-                        - G_connect.nodes[target_node]["pos"]
-                    )
-                    ** 2
-                )
-            )
-            G_connect.edges[source_node, target_node]["len"] = d
-            G_connect.edges[source_node, target_node]["vdiff"] = (
-                G_connect.nodes[source_node]["pos"]
-                - G_connect.nodes[target_node]["pos"]
-            )
+    G_connect.add_edges_from(
+        (
+            source_nodes_list[si],
+            target_nodes_list[ti],
+            {"len": float(lengths[e]), "vdiff": vdiffs[e]},
+        )
+        for e, (si, ti) in enumerate(zip(source_indices, target_indices))
+    )
 
     return G_connect

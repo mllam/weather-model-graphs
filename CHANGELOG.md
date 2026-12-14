@@ -9,6 +9,24 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Add public `weather_model_graphs.create.MESH_LAYOUT_OPTIONS` constant listing the
+  supported `mesh_layout` names, so downstream tools (e.g. neural-lam's
+  `create_graph_with_wmg` CLI) can populate their layout choices without
+  hardcoding the list. Also used for argument validation and error messages, making
+  it the single source of truth for which layouts exist.
+  [\#661](https://github.com/mllam/neural-lam/issues/661), @prajwal-tech07
+- Add `mesh_layout="triangular"` support to `create_all_graph_components`, using
+  `networkx.triangular_lattice_graph` to produce an equilateral-triangle lattice
+  with 6-connectivity. Supports all three `m2m_connectivity` modes: `flat`,
+  `hierarchical`, and `flat_multiscale`. The lattice is scaled by a single
+  factor in both directions, so the triangles stay equilateral for any domain
+  shape and `mesh_node_spacing` is the actual distance between neighbouring
+  mesh nodes; the lattice is sized to cover the domain, so the outermost nodes
+  can sit just outside it. Multi-level meshes anchor every level to the same
+  origin, so coarser-level nodes coincide with finer-level ones as multiscale
+  connectivity requires. New module `create/mesh/layout/triangular.py` contains
+  the coordinate creation functions for triangular meshes.
+  [\#80](https://github.com/mllam/weather-model-graphs/issues/80), @prajwal-tech07
 - Add `crop_to_grid_nodes_convex_hull` option (in `mesh_layout_kwargs` and the
   `keisler` and `oskarsson_hierarchical` archetypes) to remove mesh nodes lying
   more than one mesh node spacing outside the convex hull of the grid
@@ -17,9 +35,33 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixes
 
+- Fix `IndexError` in `connect_nodes_across_graphs` with `nearest_neighbours`
+  when `max_num_neighbours` exceeds the number of source nodes; the number of
+  neighbours is now clamped to the number of source nodes, with a warning
+  logged when this happens. Reported by @vishalharkal15.
+  [\#153](https://github.com/mllam/weather-model-graphs/issues/153),
+  [\#159](https://github.com/mllam/weather-model-graphs/pull/159) @ArnabOPP
+- Fix incorrect source-node mapping in `connect_nodes_across_graphs` where KDTree
+  was built from insertion-order nodes but indices resolved against sorted nodes,
+  silently creating wrong edges
+  [\#82](https://github.com/mllam/weather-model-graphs/issues/82),
+  [\#142](https://github.com/mllam/weather-model-graphs/pull/142) @Raj-Taware
+- Fix `TypeError: 'numpy.int64' object is not iterable` crash in
+  `connect_nodes_across_graphs` when using `method="nearest_neighbours"` with
+  `max_num_neighbours=1`
+  [\#83](https://github.com/mllam/weather-model-graphs/issues/83),
+  [\#142](https://github.com/mllam/weather-model-graphs/pull/142) @Raj-Taware
 - Relax `torch-geometric` floor in `pytorch` optional dependencies from
   `>=2.5.3` to `>=2.3.1` to restore compatibility with `neural-lam`.
   [\#152](https://github.com/mllam/weather-model-graphs/pull/152), @harshitthek
+- Make `max_num_levels` optional in the multi-level layout primitives
+  (`create_multirange_2d_mesh_primitives`, both layouts). It was a required
+  positional argument, so calling `create_all_graph_components` with
+  `m2m_connectivity="flat_multiscale"` or `"hierarchical"` and without
+  `max_num_refinement_levels` raised a `TypeError`, despite the argument being
+  documented as optional. Omitting it now creates as many levels as the domain
+  allows. The archetypes were unaffected as they always pass the argument.
+  [\#92](https://github.com/mllam/weather-model-graphs/pull/92), @prajwal-tech07
 
 ### Maintenance
 
