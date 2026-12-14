@@ -507,10 +507,21 @@ def connect_nodes_across_graphs(
             raise Exception(
                 "to use `nearest_neighbours` you should not set `max_dist` or `rel_max_dist`"
             )
-        # Batch query: shape (N_target, max_num_neighbours)
-        neigh_idxs = kdt_s.query(xy_target_all, max_num_neighbours)[1]
+        # KDTree.query pads missing neighbours with index len(source) when
+        # more neighbours are requested than there are source nodes, so clamp
+        # to the number of available source nodes
+        num_neighbours = min(max_num_neighbours, len(source_nodes_list))
+        if num_neighbours < max_num_neighbours:
+            logger.warning(
+                f"`max_num_neighbours={max_num_neighbours}` exceeds the number "
+                f"of source nodes ({len(source_nodes_list)}), connecting each "
+                f"target node to {num_neighbours} source node(s) instead"
+            )
+        # Batch query: shape (N_target, num_neighbours), or (N_target,) if
+        # num_neighbours == 1
+        neigh_idxs = kdt_s.query(xy_target_all, num_neighbours)[1]
         source_indices = neigh_idxs.ravel()
-        target_indices = np.repeat(np.arange(N_target), max_num_neighbours)
+        target_indices = np.repeat(np.arange(N_target), num_neighbours)
 
     elif method == "within_radius":
         if max_num_neighbours is not None:
