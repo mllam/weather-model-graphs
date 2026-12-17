@@ -5,7 +5,20 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased](https://github.com/mllam/weather-model-graphs/compare/v0.4.0...HEAD)
+## [Unreleased](https://github.com/mllam/weather-model-graphs/compare/v0.5.0...HEAD)
+
+## [v0.5.0](https://github.com/mllam/weather-model-graphs/releases/tag/v0.5.0)
+
+This release adds a second mesh node layout, `triangular` (an equilateral
+triangle lattice with 6-connectivity, supported for flat, flat-multiscale and
+hierarchical graphs), together with a public `MESH_LAYOUT_OPTIONS` constant so
+downstream tools such as neural-lam can list the available layouts, and an
+option to crop the mesh to the convex hull of the grid coordinates. Connecting
+nodes across graphs is now 2-3x faster through vectorised KD-tree queries,
+which also fixes wrong edges being created when source nodes are not inserted
+in sorted order and two crashes with the `nearest_neighbours` method. In
+addition, CI now tests on Python 3.10-3.12 and runs an automated benchmark
+regression check on pull requests.
 
 ### Added
 
@@ -62,6 +75,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   documented as optional. Omitting it now creates as many levels as the domain
   allows. The archetypes were unaffected as they always pass the argument.
   [\#92](https://github.com/mllam/weather-model-graphs/pull/92), @prajwal-tech07
+- Fix duplicate `coords_crs` condition in `create_all_graph_components` that should check `graph_crs`
+  [\#69](https://github.com/mllam/weather-model-graphs/issues/69)
 
 ### Maintenance
 
@@ -72,6 +87,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   supported `>=3.10`), install `torch==2.3.0+cpu` instead of `1.8.1+cpu`, and
   update `actions/checkout` and `actions/setup-python`.
   [\#96](https://github.com/mllam/weather-model-graphs/pull/96), @Jayant-kernel
+- Add an automated benchmark regression check in CI: the scaling benchmark is
+  run on the PR and its base branch back-to-back on the same runner (swapping
+  only the library under test), and a sticky pull-request comment reports the
+  relative runtime and peak-memory change per grid size. Adds
+  `tests/benchmarks/compare.py` and a GitHub Actions workflow; informational
+  and non-blocking for now, with a low starting threshold to be calibrated
+  against the runner's noise floor.
+  [\#144](https://github.com/mllam/weather-model-graphs/issues/144), @prajwal-tech07
 
 ## [v0.4.0](https://github.com/mllam/weather-model-graphs/releases/tag/v0.4.0)
 
@@ -82,11 +105,6 @@ This release lays the foundations for introducing new mesh node layouts
 graph-filtering functionality (based on node and edge features), graph
 diagnostics (checking for e.g. unconnected grid nodes) and graph creation
 benchmarks (to support future runtime optimisation work).
-
-### Fixes
-
-- Fix duplicate `coords_crs` condition in `create_all_graph_components` that should check `graph_crs`
-  [\#69](https://github.com/mllam/weather-model-graphs/issues/69)
 
 ### Added
 
@@ -116,14 +134,6 @@ benchmarks (to support future runtime optimisation work).
 - Add support for writing benchmarking results to json,
   [\#140](https://github.com/mllam/weather-model-graphs/pull/140),
   @yuvraajnarula & @leifdenby
-- Add an automated benchmark regression check in CI: the scaling benchmark is
-  run on the PR and its base branch back-to-back on the same runner (swapping
-  only the library under test), and a sticky pull-request comment reports the
-  relative runtime and peak-memory change per grid size. Adds
-  `tests/benchmarks/compare.py` and a GitHub Actions workflow; informational
-  and non-blocking for now, with a low starting threshold to be calibrated
-  against the runner's noise floor.
-  [\#144](https://github.com/mllam/weather-model-graphs/issues/144), @prajwal-tech07
 
 ### Deprecated
 
