@@ -340,6 +340,8 @@ def filter_graph(
         - "strict": only include nodes and edges that both match filters
         - "none": include only matching nodes or edges, with no extras
         - "filter_connected": include edges that match edge filters and connect to at least one node matching node filters
+        A filter that matches nothing still constrains strict and filter_connected
+        queries. Omitting the filter leaves that side unrestricted.
     **kwargs : dict
         Django-style field lookups prefixed with 'node__' or 'edge__'.
         Special shorthand: node__pos__bbox=(x_min, x_max, y_min, y_max) for
@@ -418,7 +420,8 @@ def filter_graph(
 
     H = nx.DiGraph()
 
-    if node_match and edge_match:
+    # An empty selection still constrains the other side of a combined query.
+    if ("node" in filters or bbox is not None) and "edge" in filters:
         if retain == "strict":
             for u, v in edge_match:
                 if u in node_match and v in node_match:
