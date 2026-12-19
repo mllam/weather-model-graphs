@@ -35,6 +35,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixes
 
+- Fix negation (`~Q`) on child filters being dropped or misapplied in
+  `filter_graph`, by preserving `negated` on each rewritten `Q` node in
+  `_split_q_by_prefix` instead of overriding at the root.
+  [\#162](https://github.com/mllam/weather-model-graphs/issues/162),
+  [\#163](https://github.com/mllam/weather-model-graphs/pull/163) @Sanidhyavijay24
 - Fix `IndexError` in `connect_nodes_across_graphs` with `nearest_neighbours`
   when `max_num_neighbours` exceeds the number of source nodes; the number of
   neighbours is now clamped to the number of source nodes, with a warning

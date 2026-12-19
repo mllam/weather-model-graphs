@@ -73,6 +73,49 @@ def test_node_nested_or_not_q_logic(simple_graph):
     assert set(result.nodes) == {2}
 
 
+def test_node_and_with_child_negation(simple_graph):
+    """Child negation on the right-hand side of AND should be preserved."""
+    q = Q(**{"node__type": "mesh"}) & ~Q(**{"node__pos[0]__gt": 6})
+    result = filter_graph(simple_graph, q, retain="none")
+    # node 1 is mesh with pos[0]=5; node 3 is mesh with pos[0]=8 > 6
+    assert set(result.nodes) == {1}
+
+
+def test_node_or_with_first_child_negation(simple_graph):
+    """Child negation on the left-hand side of OR should be preserved."""
+    q = ~Q(**{"node__type": "mesh"}) | Q(**{"node__pos[0]__gt": 40})
+    result = filter_graph(simple_graph, q, retain="none")
+    # non-mesh nodes are 2, 4; node 4 also has pos[0]=50 > 40
+    assert set(result.nodes) == {2, 4}
+
+
+def test_node_or_with_second_child_negation(simple_graph):
+    """Child negation on the right-hand side of OR should be preserved."""
+    q = Q(**{"node__type": "mesh"}) | ~Q(**{"node__pos[0]__gt": 40})
+    result = filter_graph(simple_graph, q, retain="none")
+    # mesh nodes (1, 3) OR nodes with pos[0] <= 40 (1, 2, 3) -> {1, 2, 3}
+    assert set(result.nodes) == {1, 2, 3}
+
+
+def test_node_nested_root_and_inner_negation(simple_graph):
+    """Both root negation and inner child negation should be preserved together."""
+    q = ~(Q(**{"node__type": "mesh"}) & ~Q(**{"node__pos[0]__gt": 6}))
+    result = filter_graph(simple_graph, q, retain="none")
+    # inner AND matches only node 1, so outer NOT leaves {2, 3, 4}
+    assert set(result.nodes) == {2, 3, 4}
+
+
+def test_edge_and_with_child_negation():
+    """Child negation should also work for edge__ Q expressions."""
+    G = nx.DiGraph()
+    G.add_edge(1, 2, component="g2m", length=10)
+    G.add_edge(3, 4, component="g2m", length=50)
+    G.add_edge(5, 6, component="m2m", length=10)
+    q = Q(**{"edge__component": "g2m"}) & ~Q(**{"edge__length__gt": 20})
+    result = filter_graph(G, q, retain="none")
+    assert set(result.edges) == {(1, 2)}
+
+
 # --- Bounding box filtering ---
 
 
