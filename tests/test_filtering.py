@@ -164,3 +164,30 @@ def test_shallow_or_with_negation_documented(simple_graph):
     result = filter_graph(simple_graph, q, retain="none")
     # NOT (mesh OR grid) — no node matches either type so result should be empty
     assert len(result.nodes) == 0
+
+
+@pytest.mark.parametrize("retain", ["strict", "filter_connected"])
+@pytest.mark.parametrize(
+    "node_filter",
+    [
+        {"node__pos__bbox": (100, 101, 100, 101)},
+        {"node__type": "missing"},
+        {"node__type": "mesh", "node_limit": 0},
+    ],
+)
+def test_empty_node_selection_does_not_restore_edges(simple_graph, retain, node_filter):
+    result = filter_graph(
+        simple_graph, retain=retain, edge__component="g2m", **node_filter
+    )
+    assert len(result) == 0
+
+
+def test_strict_empty_edge_filter_and_omitted_filter(simple_graph):
+    result = filter_graph(
+        simple_graph, retain="strict", node__type="mesh", edge__component="missing"
+    )
+    assert len(result) == 0
+    nodes = filter_graph(simple_graph, retain="strict", node__type="mesh")
+    assert set(nodes) == {1, 3}
+    edges = filter_graph(simple_graph, retain="strict", edge__component="g2m")
+    assert set(edges.edges) == set(simple_graph.edges)
