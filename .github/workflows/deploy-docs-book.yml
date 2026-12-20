@@ -34,10 +34,10 @@ jobs:
         pdm install --group docs
         pdm install --group visualisation
 
-    # Build the book
-    - name: Build the book
+    # Build the docs
+    - name: Build the docs
       run: |
-        LOGURU_LEVEL=WARNING pdm run jupyter-book build docs/
+        LOGURU_LEVEL=WARNING pdm run sphinx-build -W --keep-going -b html docs/ docs/_build/html/
 
     # Upload the book's HTML as an artifact
     - name: Upload artifact
