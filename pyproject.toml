@@ -26,8 +26,14 @@ visualisation = [
     "cartopy>=0.24.1",
 ]
 docs = [
-    "jupyter-book>=1.0.0",
+    "linkify-it-py>=2",
+    "myst-nb>=1.0",
+    "myst-parser>=3.0.1",
+    "sphinx>=7.2.6",
+    "sphinx-book-theme>=1.1",
+    "sphinx-copybutton>=0.5.2",
     "sphinxcontrib-mermaid>=0.9.2",
+    "sphinxext-opengraph>=0.9",
 ]
 
 [build-system]
