@@ -65,6 +65,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Maintenance
 
+- Migrate the documentation renderer from Jupyter Book to Sphinx (using
+  `sphinx-book-theme` and `myst-nb`), as the first step of aligning the docs
+  workflow with Neural-LAM.
+  [\#167](https://github.com/mllam/weather-model-graphs/pull/167), @Omega-127
 - Pin the Python version used by `pre-commit` hooks to 3.12, as `black`
   22.3.0 crashes on Python 3.14 (now the default on GitHub runners).
   [\#156](https://github.com/mllam/weather-model-graphs/pull/156), @Joltsy10
