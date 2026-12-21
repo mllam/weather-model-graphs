@@ -68,17 +68,19 @@ def create_flat_multiscale_from_coordinates(
 
     Parameters
     ----------
-    G_coords_list : list of networkx.Graph
-        List of undirected mesh primitive graphs, one per level. Each graph
+   G_coords_list : list of networkx.Graph
+       List of undirected mesh primitive graphs, one per level. Each graph
         must have:
         - Node attributes: ``"pos"`` (np.ndarray of shape [2,]), ``"type"`` (str)
         - Edge attributes: ``"adjacency_type"`` (str, ``"cardinal"`` or ``"diagonal"``)
         - Graph attribute: ``"interlevel_refinement_factor"`` (int)
+        - Optional graph attribute: ``"supports_grid_index_merge"`` (bool).
+        Defaults to ``False`` when absent.
         Created by ``create_multirange_2d_mesh_primitives`` (rectilinear) or
         ``create_multirange_2d_mesh_primitives`` (triangular).
-    **kwargs
-        Additional keyword arguments passed to ``create_directed_mesh_graph``
-        (e.g. ``pattern="8-star"``).
+   **kwargs
+       Additional keyword arguments passed to ``create_directed_mesh_graph``
+       (e.g. ``pattern="8-star"``).
 
     Returns
     -------
@@ -96,16 +98,10 @@ def create_flat_multiscale_from_coordinates(
     ]
 
     # Decide how to merge coincident nodes across levels. The fast index path is
-    # only valid for the rectilinear ``grid_2d`` layout, where coarse-level grid
-    # indices coincide in *position* with finer nodes. Its structural signature
-    # is the presence of ``"diagonal"`` adjacency edges (8-star lattice). Other
-    # layouts -- e.g. the triangular lattice, which has only ``"cardinal"`` edges
-    # and offset rows -- fall back to layout-agnostic position matching (KD-tree).
-    # The check is done on the undirected coordinate graph so it is independent
-    # of the connectivity ``pattern`` (which may filter diagonals out later).
-    grid_indexed = any(
-        d.get("adjacency_type") == "diagonal"
-        for _, _, d in G_coords_list[0].edges(data=True)
+    # only valid for complete rectilinear grids. The graph metadata flag is set
+    # by the rectilinear layout and disabled when the mesh is cropped.
+    grid_indexed = G_coords_list[0].graph.get(
+        "supports_grid_index_merge", False
     )
 
     if grid_indexed:

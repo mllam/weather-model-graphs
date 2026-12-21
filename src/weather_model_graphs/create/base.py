@@ -365,15 +365,8 @@ def create_all_graph_components(
 
     # Keep a buffer around the hull so boundary grid nodes retain g2m connections.
     if mesh_layout_kwargs.get("crop_to_grid_nodes_convex_hull", False):
-        # flat_multiscale still assumes a complete rectangular mesh when merging levels.
-        # See #145 for the position-based refactor.
-        if m2m_connectivity == "flat_multiscale":
-            raise ValueError(
-                "crop_to_grid_nodes_convex_hull is currently not supported for "
-                "'flat_multiscale' (GraphCast) architectures because they assume "
-                "a regular rectangular grid."
-            )
-
+        # Cropping can make the mesh irregular, so disable index-based level merging.
+        # The connectivity step will use position-based matching instead.
         hull = scipy.spatial.ConvexHull(xy)
         normals = hull.equations[:, :-1]
         offsets = hull.equations[:, -1]
@@ -385,6 +378,7 @@ def create_all_graph_components(
                 if np.any(normals @ pos + offsets > mesh_node_spacing)
             ]
             g.remove_nodes_from(outside)
+            g.graph["supports_grid_index_merge"] = False
             return g
 
         if isinstance(G_mesh_coords, list):
