@@ -17,4 +17,6 @@ creating_the_graph
 mesh_layout
 lat_lons
 decoding_mask
+mesh_cropping
+filtering_graphs
 ```
