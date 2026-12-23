@@ -35,6 +35,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixes
 
+- Fix hierarchical inter-level "up" edges carrying `vdiff` with the wrong
+  sign: `vdiff` is now negated when the "down" edge data is copied and the
+  direction reversed, so `vdiff == pos[source] - pos[target]` holds for
+  both directions. Hierarchical graphs generated before this fix have
+  wrong-signed `vdiff` on "up" edges and should be regenerated; models
+  trained on them may behave differently.
+  [\#169](https://github.com/mllam/weather-model-graphs/issues/169),
+  @Sukhesh-Garg07
 - Fix `IndexError` in `connect_nodes_across_graphs` with `nearest_neighbours`
   when `max_num_neighbours` exceeds the number of source nodes; the number of
   neighbours is now clamped to the number of source nodes, with a warning

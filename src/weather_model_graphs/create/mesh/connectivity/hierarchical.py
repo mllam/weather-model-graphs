@@ -142,6 +142,7 @@ def create_hierarchical_from_coordinates(
         G_up.add_nodes_from(G_down.nodes(data=True))
         for u, v, data in G_down.edges(data=True):
             data = data.copy()
+            data["vdiff"] = -data["vdiff"]
             data["levels"] = f"{to_level}>{from_level}"
             data["direction"] = "up"
             G_up.add_edge(v, u, **data)
