@@ -452,6 +452,9 @@ def create_all_graph_components(
         **m2g_connectivity_kwargs,
     )
     graph_components["m2g"] = G_m2g
+    # Remove internal metadata used only during mesh connectivity creation.
+    for graph in graph_components.values():
+        graph.graph.pop("supports_grid_index_merge", None)
 
     # add graph component identifier to each edge in each component graph
     for name, graph in graph_components.items():

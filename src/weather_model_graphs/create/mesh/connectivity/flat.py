@@ -68,19 +68,18 @@ def create_flat_multiscale_from_coordinates(
 
     Parameters
     ----------
-   G_coords_list : list of networkx.Graph
-       List of undirected mesh primitive graphs, one per level. Each graph
+    G_coords_list : list of networkx.Graph
+        List of undirected mesh primitive graphs, one per level. Each graph
         must have:
         - Node attributes: ``"pos"`` (np.ndarray of shape [2,]), ``"type"`` (str)
         - Edge attributes: ``"adjacency_type"`` (str, ``"cardinal"`` or ``"diagonal"``)
         - Graph attribute: ``"interlevel_refinement_factor"`` (int)
         - Optional graph attribute: ``"supports_grid_index_merge"`` (bool).
-        Defaults to ``False`` when absent.
-        Created by ``create_multirange_2d_mesh_primitives`` (rectilinear) or
-        ``create_multirange_2d_mesh_primitives`` (triangular).
-   **kwargs
-       Additional keyword arguments passed to ``create_directed_mesh_graph``
-       (e.g. ``pattern="8-star"``).
+          Defaults to ``False`` when absent.
+        Created by ``create_multirange_2d_mesh_primitives``.
+    **kwargs
+        Additional keyword arguments passed to ``create_directed_mesh_graph``
+        (e.g. ``pattern="8-star"``).
 
     Returns
     -------
@@ -96,27 +95,23 @@ def create_flat_multiscale_from_coordinates(
     G_all_levels = [
         create_directed_mesh_graph(g_coords, **kwargs) for g_coords in G_coords_list
     ]
+    # Validate that the refinement factor is present on the coordinate graphs.
+    if "interlevel_refinement_factor" not in G_coords_list[0].graph:
+        raise ValueError(
+            "The coordinate graphs must have an 'interlevel_refinement_factor' "
+            "graph attribute. This is set by create_multirange_2d_mesh_primitives."
+        )
+
+    interlevel_refinement_factor = G_coords_list[0].graph[
+        "interlevel_refinement_factor"
+    ]
 
     # Decide how to merge coincident nodes across levels. The fast index path is
-    # only valid for complete rectilinear grids. The graph metadata flag is set
-    # by the rectilinear layout and disabled when the mesh is cropped.
-    grid_indexed = G_coords_list[0].graph.get(
-        "supports_grid_index_merge", False
-    )
+    # only valid for complete rectilinear grids. Cropped meshes use position matching.
+    grid_indexed = G_coords_list[0].graph.get("supports_grid_index_merge", False)
 
     if grid_indexed:
-        # The index-arithmetic merge relies on a known, odd refinement factor
-        # between levels; this requirement is specific to the grid-index path.
-        # The position-based fallback below works for any refinement factor.
-        if "interlevel_refinement_factor" not in G_coords_list[0].graph:
-            raise ValueError(
-                "The coordinate graphs must have an 'interlevel_refinement_factor' "
-                "graph attribute. This is set by create_multirange_2d_mesh_primitives."
-            )
-        interlevel_refinement_factor = G_coords_list[0].graph[
-            "interlevel_refinement_factor"
-        ]
-        # Check that interlevel_refinement_factor is an odd integer
+        # Check that interlevel_refinement_factor is an odd integer.
         if (
             int(interlevel_refinement_factor) != interlevel_refinement_factor
             or interlevel_refinement_factor % 2 != 1
@@ -125,6 +120,7 @@ def create_flat_multiscale_from_coordinates(
                 "The `interlevel_refinement_factor` must be an odd integer. "
                 f"Given value: {interlevel_refinement_factor}."
             )
+
         G_tot = _merge_levels_by_grid_index(G_all_levels, interlevel_refinement_factor)
     else:
         G_tot = _merge_levels_by_position(G_all_levels)
@@ -135,6 +131,9 @@ def create_flat_multiscale_from_coordinates(
     # add dx and dy to graph
     G_tot.graph["dx"] = {i: g.graph["dx"] for i, g in enumerate(G_all_levels)}
     G_tot.graph["dy"] = {i: g.graph["dy"] for i, g in enumerate(G_all_levels)}
+
+    # Remove internal metadata used only during level merging.
+    G_tot.graph.pop("supports_grid_index_merge", None)
 
     return G_tot
 

@@ -28,10 +28,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   the coordinate creation functions for triangular meshes.
   [\#80](https://github.com/mllam/weather-model-graphs/issues/80), @prajwal-tech07
 - Add `crop_to_grid_nodes_convex_hull` option (in `mesh_layout_kwargs` and the
-  `keisler` and `oskarsson_hierarchical` archetypes) to remove mesh nodes lying
-  more than one mesh node spacing outside the convex hull of the grid
-  coordinates. Not yet supported for `flat_multiscale` (GraphCast) graphs.
-  [\#58](https://github.com/mllam/weather-model-graphs/pull/58), @AdMub
+  `keisler`, `oskarsson_hierarchical`, and `graphcast` archetypes) to remove mesh
+  nodes lying more than one mesh node spacing outside the convex hull of the
+  grid coordinates.
+  [#58](https://github.com/mllam/weather-model-graphs/pull/58), @AdMub
+  [#168](https://github.com/mllam/weather-model-graphs/pull/168), @Ayankkk29
 
 ### Fixes
 
