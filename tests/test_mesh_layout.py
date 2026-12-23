@@ -289,6 +289,27 @@ class TestHierarchicalFromCoordinates:
         assert "up" in directions
         assert "down" in directions
 
+    def test_vdiff_matches_node_positions(self):
+        """vdiff should equal pos[source] - pos[target] for every edge,
+        including the inter-level "up" and "down" edges."""
+        xy = test_utils.create_fake_xy(N=30)
+        G_coords_list = create_multirange_2d_mesh_primitives(
+            max_num_levels=3, xy=xy, mesh_node_spacing=3, interlevel_refinement_factor=3
+        )
+        G = create_hierarchical_from_coordinates(G_coords_list)
+        directions = {d["direction"] for _, _, d in G.edges(data=True)}
+        assert "up" in directions
+        assert "down" in directions
+        for u, v, d in G.edges(data=True):
+            np.testing.assert_allclose(
+                d["vdiff"],
+                G.nodes[u]["pos"] - G.nodes[v]["pos"],
+                err_msg=(
+                    f"vdiff has wrong sign/value for "
+                    f"'{d['direction']}' edge ({u},{v})"
+                ),
+            )
+
     def test_intra_level_pattern(self):
         xy = test_utils.create_fake_xy(N=30)
         G_coords_list = create_multirange_2d_mesh_primitives(
