@@ -9,11 +9,6 @@ exclude_patterns = [
     "_build",
     "Thumbs.db",
     ".DS_Store",
-    # These two notebooks were never part of the Jupyter Book table of contents
-    # so they are not built (preserving previous behaviour). Add them to the
-    # toctree in index.md to publish them.
-    "mesh_cropping.ipynb",
-    "filtering_graphs.ipynb",
 ]
 
 extensions = [
