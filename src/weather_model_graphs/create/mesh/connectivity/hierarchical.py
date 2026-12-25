@@ -159,6 +159,9 @@ def create_hierarchical_from_coordinates(
     for prop in ("dx", "dy"):
         G_m2m.graph[prop] = {i: g.graph[prop] for i, g in enumerate(Gs_all_levels)}
 
+    # Remove internal metadata used only during mesh connectivity creation.
+    G_m2m.graph.pop("supports_grid_index_merge", None)
+
     return G_m2m
 
 
