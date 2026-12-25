@@ -291,6 +291,26 @@ class TestHierarchicalFromCoordinates:
         G = create_hierarchical_from_coordinates(G_coords_list)
         assert isinstance(G, nx.DiGraph)
 
+    def test_internal_merge_metadata_not_exposed(self):
+        """Internal merge metadata should not leak into the hierarchical graph."""
+        xy = test_utils.create_fake_xy(N=30)
+        G_coords_list = create_multirange_2d_mesh_primitives(
+            max_num_levels=3,
+            xy=xy,
+            mesh_node_spacing=3,
+            interlevel_refinement_factor=3,
+        )
+
+        assert all(
+            "supports_grid_index_merge" in graph.graph for graph in G_coords_list
+        )
+
+        G = create_hierarchical_from_coordinates(G_coords_list)
+
+        assert "supports_grid_index_merge" not in G.graph
+        directions = {data.get("direction") for _, _, data in G.edges(data=True)}
+        assert {"same", "up", "down"}.issubset(directions)
+
     def test_has_up_down_same_edges(self):
         xy = test_utils.create_fake_xy(N=30)
         G_coords_list = create_multirange_2d_mesh_primitives(
