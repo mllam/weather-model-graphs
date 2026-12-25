@@ -3,9 +3,9 @@
 
 [metadata]
 groups = ["default", "dev", "docs", "pytorch", "visualisation"]
-strategy = ["cross_platform", "inherit_metadata"]
-lock_version = "4.5.0"
-content_hash = "sha256:6181ca7b07848fde5291c934abf5286ef2d2c22967a5dd6512bf09786968b601"
+strategy = ["inherit_metadata"]
+lock_version = "4.6.0"
+content_hash = "sha256:573f17b1910d000d6b1a7e76caf57e6bfbe31e9dd292eb2b29dafa591cb61159"
 
 [[metadata.targets]]
 requires_python = ">=3.10"
@@ -930,37 +930,6 @@ files = [
 ]
 
 [[package]]
-name = "jupyter-book"
-version = "1.0.0"
-requires_python = ">=3.9"
-summary = "Build a book with Jupyter Notebooks and Sphinx."
-groups = ["docs"]
-dependencies = [
-    "Jinja2",
-    "click<9,>=7.1",
-    "jsonschema<5",
-    "linkify-it-py<3,>=2",
-    "myst-nb<3,>=1",
-    "myst-parser<3,>=1",
-    "pyyaml",
-    "sphinx-book-theme<2,>=1.1.0",
-    "sphinx-comments",
-    "sphinx-copybutton",
-    "sphinx-design<1,>=0.5",
-    "sphinx-external-toc<2,>=1.0.1",
-    "sphinx-jupyterbook-latex<2,>=1",
-    "sphinx-multitoc-numbering<1,>=0.1.3",
-    "sphinx-thebe<1,>=0.3",
-    "sphinx-togglebutton",
-    "sphinx<8,>=5",
-    "sphinxcontrib-bibtex<3,>=2.5.0",
-]
-files = [
-    {file = "jupyter_book-1.0.0-py3-none-any.whl", hash = "sha256:18238f1e7e1d425731e60ab509a7da878dd6db88b7d77bcfab4690361b72e1be"},
-    {file = "jupyter_book-1.0.0.tar.gz", hash = "sha256:539c5d0493546200d9de27bd4b5f77eaea03115f8937f825d4ff82b3801a987e"},
-]
-
-[[package]]
 name = "jupyter-cache"
 version = "1.0.0"
 requires_python = ">=3.9"
@@ -1083,17 +1052,6 @@ files = [
     {file = "kiwisolver-1.4.5-pp39-pypy39_pp73-manylinux_2_17_x86_64.manylinux2014_x86_64.whl", hash = "sha256:210ef2c3a1f03272649aff1ef992df2e724748918c4bc2d5a90352849eb40bea"},
     {file = "kiwisolver-1.4.5-pp39-pypy39_pp73-win_amd64.whl", hash = "sha256:11d011a7574eb3b82bcc9c1a1d35c1d7075677fdd15de527d91b46bd35e935ee"},
     {file = "kiwisolver-1.4.5.tar.gz", hash = "sha256:e57e563a57fb22a142da34f38acc2fc1a5c864bc29ca1517a88abc963e60d6ec"},
-]
-
-[[package]]
-name = "latexcodec"
-version = "3.0.0"
-requires_python = ">=3.7"
-summary = "A lexer and codec to work with LaTeX code in Python."
-groups = ["docs"]
-files = [
-    {file = "latexcodec-3.0.0-py3-none-any.whl", hash = "sha256:6f3477ad5e61a0a99bd31a6a370c34e88733a6bad9c921a3ffcfacada12f41a7"},
-    {file = "latexcodec-3.0.0.tar.gz", hash = "sha256:917dc5fe242762cc19d963e6548b42d63a118028cdd3361d62397e3b638b6bc5"},
 ]
 
 [[package]]
@@ -1237,16 +1195,16 @@ files = [
 
 [[package]]
 name = "mdit-py-plugins"
-version = "0.4.0"
-requires_python = ">=3.8"
+version = "0.8.0"
+requires_python = ">=3.10"
 summary = "Collection of plugins for markdown-it-py"
 groups = ["docs"]
 dependencies = [
-    "markdown-it-py<4.0.0,>=1.0.0",
+    "markdown-it-py<5.0.0,>=3.0.0",
 ]
 files = [
-    {file = "mdit_py_plugins-0.4.0-py3-none-any.whl", hash = "sha256:b51b3bb70691f57f974e257e367107857a93b36f322a9e6d44ca5bf28ec2def9"},
-    {file = "mdit_py_plugins-0.4.0.tar.gz", hash = "sha256:d8ab27e9aed6c38aa716819fedfde15ca275715955f8a185a8e1cf90fb1d2c1b"},
+    {file = "mdit_py_plugins-0.8.0-py3-none-any.whl", hash = "sha256:f8a0ef23a46fd7f647512f9df77b66aefeabd9909ac0fa384ccfa5619c06f31d"},
+    {file = "mdit_py_plugins-0.8.0.tar.gz", hash = "sha256:7a6e8cfb7e01906ea60ac6d81b2375090a06e32484fcf2f6aa55dd56b00c3c26"},
 ]
 
 [[package]]
@@ -1369,21 +1327,21 @@ files = [
 
 [[package]]
 name = "myst-parser"
-version = "2.0.0"
-requires_python = ">=3.8"
+version = "4.0.1"
+requires_python = ">=3.10"
 summary = "An extended [CommonMark](https://spec.commonmark.org/) compliant parser,"
 groups = ["docs"]
 dependencies = [
-    "docutils<0.21,>=0.16",
+    "docutils<0.22,>=0.19",
     "jinja2",
     "markdown-it-py~=3.0",
-    "mdit-py-plugins~=0.4",
+    "mdit-py-plugins>=0.4.1,~=0.4",
     "pyyaml",
-    "sphinx<8,>=6",
+    "sphinx<9,>=7",
 ]
 files = [
-    {file = "myst_parser-2.0.0-py3-none-any.whl", hash = "sha256:7c36344ae39c8e740dad7fdabf5aa6fc4897a813083c6cc9990044eb93656b14"},
-    {file = "myst_parser-2.0.0.tar.gz", hash = "sha256:ea929a67a6a0b1683cdbe19b8d2e724cd7643f8aa3e7bb18dd65beac3483bead"},
+    {file = "myst_parser-4.0.1-py3-none-any.whl", hash = "sha256:9134e88959ec3b5780aedf8a99680ea242869d012e8821db3126d427edc9c95d"},
+    {file = "myst_parser-4.0.1.tar.gz", hash = "sha256:5cfea715e4f3574138aecbf7d54132296bfd72bb614d31168f48c477a830a7c4"},
 ]
 
 [[package]]
@@ -1847,37 +1805,6 @@ files = [
 ]
 
 [[package]]
-name = "pybtex"
-version = "0.24.0"
-requires_python = ">=2.7,!=3.0.*,!=3.1.*,!=3.2.*"
-summary = "A BibTeX-compatible bibliography processor in Python"
-groups = ["docs"]
-dependencies = [
-    "PyYAML>=3.01",
-    "latexcodec>=1.0.4",
-    "six",
-]
-files = [
-    {file = "pybtex-0.24.0-py2.py3-none-any.whl", hash = "sha256:e1e0c8c69998452fea90e9179aa2a98ab103f3eed894405b7264e517cc2fcc0f"},
-    {file = "pybtex-0.24.0.tar.gz", hash = "sha256:818eae35b61733e5c007c3fcd2cfb75ed1bc8b4173c1f70b56cc4c0802d34755"},
-]
-
-[[package]]
-name = "pybtex-docutils"
-version = "1.0.3"
-requires_python = ">=3.7"
-summary = "A docutils backend for pybtex."
-groups = ["docs"]
-dependencies = [
-    "docutils>=0.14",
-    "pybtex>=0.16",
-]
-files = [
-    {file = "pybtex-docutils-1.0.3.tar.gz", hash = "sha256:3a7ebdf92b593e00e8c1c538aa9a20bca5d92d84231124715acc964d51d93c6b"},
-    {file = "pybtex_docutils-1.0.3-py3-none-any.whl", hash = "sha256:8fd290d2ae48e32fcb54d86b0efb8d573198653c7e2447d5bec5847095f430b9"},
-]
-
-[[package]]
 name = "pycparser"
 version = "2.22"
 requires_python = ">=3.8"
@@ -1919,6 +1846,80 @@ groups = ["dev", "docs", "visualisation"]
 files = [
     {file = "pygments-2.17.2-py3-none-any.whl", hash = "sha256:b27c2826c47d0f3219f29554824c30c5e8945175d888647acd804ddd04af846c"},
     {file = "pygments-2.17.2.tar.gz", hash = "sha256:da46cec9fd2de5be3a8a784f434e4c4ab670b4ff54d605c4c2717e9d49c4c367"},
+]
+
+[[package]]
+name = "pyinstrument"
+version = "5.1.4"
+requires_python = ">=3.8"
+summary = "Call stack profiler for Python. Shows you why your code is slow!"
+groups = ["dev"]
+files = [
+    {file = "pyinstrument-5.1.4-cp310-cp310-macosx_10_9_universal2.whl", hash = "sha256:f6ac7a503c6b242d816e8076075f5394ead011a3c0e465718241277a2f3cfebe"},
+    {file = "pyinstrument-5.1.4-cp310-cp310-macosx_11_0_arm64.whl", hash = "sha256:fa198beb49b0e1500d47c0ee5f1b5e556099f90eebab3fe68e420af06dde890f"},
+    {file = "pyinstrument-5.1.4-cp310-cp310-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl", hash = "sha256:119a8cb2788ea07de90083a2bb2e7b44e33b125f2e702e8e9af5d65c1de16df0"},
+    {file = "pyinstrument-5.1.4-cp310-cp310-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl", hash = "sha256:a5482de21d7a8ed02167799287d8ba904a35a8b45bac72cd91b93cd707d408e2"},
+    {file = "pyinstrument-5.1.4-cp310-cp310-musllinux_1_2_aarch64.whl", hash = "sha256:561a7707cd95ec6f7e1f30493d893c861e4b9e7995dafbca512b5a917a4ad573"},
+    {file = "pyinstrument-5.1.4-cp310-cp310-musllinux_1_2_x86_64.whl", hash = "sha256:9fe3e13a6a822ba9745a67c2dc9141176a7ad20666a1dea282f4b8c634d0838c"},
+    {file = "pyinstrument-5.1.4-cp310-cp310-win32.whl", hash = "sha256:6d4264cf1290c3ea732f2d2b474c0eb6016afc7ee7735607bde84f93325ead17"},
+    {file = "pyinstrument-5.1.4-cp310-cp310-win_amd64.whl", hash = "sha256:bb83ee6b17e201329862e3b74e6c7c1acea154d8bd1ab01ffb0d7d3b51730e96"},
+    {file = "pyinstrument-5.1.4-cp311-cp311-macosx_10_9_universal2.whl", hash = "sha256:91cd300786be1a728028a7ea6e1376916f480028a4f7a94ba842c96822a84f06"},
+    {file = "pyinstrument-5.1.4-cp311-cp311-macosx_11_0_arm64.whl", hash = "sha256:443dfb588bebc8d4d2f9fb6a894f73b927141ca58c128cd2125fca78d18e9a2e"},
+    {file = "pyinstrument-5.1.4-cp311-cp311-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl", hash = "sha256:771590d6f15ea130c96386383090e8e6e96e78b4ec4f7fb0087749ddda9713eb"},
+    {file = "pyinstrument-5.1.4-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl", hash = "sha256:cb255d3666652ec91d056b3ae27e2d6c7434d7a9162cc10cc567937fb6fcb53f"},
+    {file = "pyinstrument-5.1.4-cp311-cp311-musllinux_1_2_aarch64.whl", hash = "sha256:daa94bbf65a299f6b65bb04e2e7bcf2115f48fc395cdd7dd3dcc00e970c27352"},
+    {file = "pyinstrument-5.1.4-cp311-cp311-musllinux_1_2_x86_64.whl", hash = "sha256:778ccb81bc2df6defd802927400afb936c94cc05055c81a1b15aad7b1a7dcd3c"},
+    {file = "pyinstrument-5.1.4-cp311-cp311-win32.whl", hash = "sha256:7a1e13908560e690a3701e70c1b59388623411afd6a6994e5832be1057eef120"},
+    {file = "pyinstrument-5.1.4-cp311-cp311-win_amd64.whl", hash = "sha256:1294c3ab676003bd2719c949b187cb119f722c2b399fc37f62e51ddda9fb2d81"},
+    {file = "pyinstrument-5.1.4-cp312-cp312-macosx_10_13_universal2.whl", hash = "sha256:93efaa8c7458f17fce3a0818822cfd2f3d7a58b0f7856429424c78fbc344e4fa"},
+    {file = "pyinstrument-5.1.4-cp312-cp312-macosx_11_0_arm64.whl", hash = "sha256:30a837fc68c5e9ec074d243819177d7b38baab57ccf764f127ad3cf49c5f1f26"},
+    {file = "pyinstrument-5.1.4-cp312-cp312-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl", hash = "sha256:a628ed7f49a8efad8f40bec357a420258d470f46737e414161f42eb71010090d"},
+    {file = "pyinstrument-5.1.4-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl", hash = "sha256:28adc576b56eda4ce3fd9c5773769744002c698540bb73a38f2dd295efc62d6e"},
+    {file = "pyinstrument-5.1.4-cp312-cp312-musllinux_1_2_aarch64.whl", hash = "sha256:1c71102801c71e891f2733f542da15193aa55c78dd5faf655e9385d30acd6bd3"},
+    {file = "pyinstrument-5.1.4-cp312-cp312-musllinux_1_2_x86_64.whl", hash = "sha256:36630db02aec7183bb30725744c879e0bc50d9f22af749228b74b5aeb1a7db47"},
+    {file = "pyinstrument-5.1.4-cp312-cp312-win32.whl", hash = "sha256:6a4690b71eecc7844c103115491205aa586cf8c8f47b25df7bb60468b4f24cdd"},
+    {file = "pyinstrument-5.1.4-cp312-cp312-win_amd64.whl", hash = "sha256:fb3e382871c28099c7b0ec4d96ec37db87825903c257dd29075c45d715d13a1d"},
+    {file = "pyinstrument-5.1.4-cp313-cp313-macosx_10_13_universal2.whl", hash = "sha256:e2b40d36873a407efeae71db8eb564f8ccc11ee006a594fb91d7941b6f1caaec"},
+    {file = "pyinstrument-5.1.4-cp313-cp313-macosx_11_0_arm64.whl", hash = "sha256:568f22917215600c769ea1d006847a7d95994f888b50405a33872caa48471dd4"},
+    {file = "pyinstrument-5.1.4-cp313-cp313-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl", hash = "sha256:7be9198cf7dec7f84fefd3622c5f5212cbc3891cff2d60a0a2b6c2b6bd894073"},
+    {file = "pyinstrument-5.1.4-cp313-cp313-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl", hash = "sha256:299249f3b3b664046ec7f4ab08afff8e7eeb1a13656cc3fb87a2b25be7d9e934"},
+    {file = "pyinstrument-5.1.4-cp313-cp313-musllinux_1_2_aarch64.whl", hash = "sha256:d793af4178b34de2e90e626eb8218421f89c4acf6304d2fa821732214e96edca"},
+    {file = "pyinstrument-5.1.4-cp313-cp313-musllinux_1_2_x86_64.whl", hash = "sha256:0fde5d5a6d965d08e35a11490ee34a4cb687c375d71daca57f5e0128ffd7a435"},
+    {file = "pyinstrument-5.1.4-cp313-cp313-win32.whl", hash = "sha256:41adf04d1e276d913de48fe5412fd1628c7d9e89f7d60ef299913824610203ea"},
+    {file = "pyinstrument-5.1.4-cp313-cp313-win_amd64.whl", hash = "sha256:1dc29896f8c28e6018e62bd8c2dfd49647db49cd5ce894e364fe715e0543111a"},
+    {file = "pyinstrument-5.1.4-cp314-cp314-macosx_10_15_universal2.whl", hash = "sha256:704547eba85b2c6a0f9e890ddfc7df08c59eb2245f4dc5a05f4ce284950280ad"},
+    {file = "pyinstrument-5.1.4-cp314-cp314-macosx_11_0_arm64.whl", hash = "sha256:c56425e1837dde6aa9161fc3929b4e9a182599294987d56c9ff3f503bcea17a9"},
+    {file = "pyinstrument-5.1.4-cp314-cp314-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl", hash = "sha256:552e1cf8a23766c928a15202298a49f25c742981b1da3ba67aecbcc8b319f967"},
+    {file = "pyinstrument-5.1.4-cp314-cp314-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl", hash = "sha256:e9da2aa4fd73a30c73081a7a148147dfbf57d480f9c2f93289be8c68c7dfe3ab"},
+    {file = "pyinstrument-5.1.4-cp314-cp314-musllinux_1_2_aarch64.whl", hash = "sha256:e6c0052112eafc4fd861679108ca7163d8cfe60350b47b3013589aa2c2c7072e"},
+    {file = "pyinstrument-5.1.4-cp314-cp314-musllinux_1_2_x86_64.whl", hash = "sha256:d89b38eecd6e74c5ac700f21d2f08dffd7d40f08a2127fc8e63296ddc94ebdf9"},
+    {file = "pyinstrument-5.1.4-cp314-cp314-win32.whl", hash = "sha256:fc87a738f71102d7428baebc66d9b3cbdecdae7ef3a0415dacba962a442ecf89"},
+    {file = "pyinstrument-5.1.4-cp314-cp314-win_amd64.whl", hash = "sha256:6654ee25b7da4cc2eb724c9a62809ece86b65cdcced1ac9884284f1c8dde5992"},
+    {file = "pyinstrument-5.1.4-cp314-cp314t-macosx_10_15_universal2.whl", hash = "sha256:abdee89638304aa47f0d3398b51c0dc447266feaa51c3fa3de4628bd6431ac18"},
+    {file = "pyinstrument-5.1.4-cp314-cp314t-macosx_11_0_arm64.whl", hash = "sha256:55931e0d381632b876b56419f474cab09366b0e54f03a192b6bcf1f93b0fba89"},
+    {file = "pyinstrument-5.1.4-cp314-cp314t-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl", hash = "sha256:129da1efb198a0fc21e1731c0f6ea59d3e7cd2efe8bd302b0e5ae8ce1729d0f4"},
+    {file = "pyinstrument-5.1.4-cp314-cp314t-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl", hash = "sha256:60292992aa286800415797fd8a58e88322efc754e619cfba7b7b1fd06a0f53d4"},
+    {file = "pyinstrument-5.1.4-cp314-cp314t-musllinux_1_2_aarch64.whl", hash = "sha256:cbb9d39f69c6becb6f9b2953d6ff894587e0dc46b2fa21a25c7028d4819f2ba2"},
+    {file = "pyinstrument-5.1.4-cp314-cp314t-musllinux_1_2_x86_64.whl", hash = "sha256:8b3e7668313168fdfa36ea04b07ecd30e20e7f7b2770be1dfa80b63f93de7a5b"},
+    {file = "pyinstrument-5.1.4-cp314-cp314t-win32.whl", hash = "sha256:b108f69cb52e5c923d20031fc0a806d6a78c2d034d3af8e3779036d06af5b5b0"},
+    {file = "pyinstrument-5.1.4-cp314-cp314t-win_amd64.whl", hash = "sha256:8f657b7295ef23df5c84ec231c9a4e2d91a3e1179a2ad9207a30ee35f5559676"},
+    {file = "pyinstrument-5.1.4-cp315-cp315-macosx_10_15_universal2.whl", hash = "sha256:cc51d33e22091c6e37449ecbee1ba9d7f6e6ac40456a2ce82dd698f23d739cb0"},
+    {file = "pyinstrument-5.1.4-cp315-cp315-macosx_11_0_arm64.whl", hash = "sha256:78c351983c11d37d9bb349e66de2bf517de8431025a12b8c06e5e85160ae0d94"},
+    {file = "pyinstrument-5.1.4-cp315-cp315-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl", hash = "sha256:552334d2d0947cf114c65e09ea32d00d3b0178199ea3eeb0ef8b41d938cfe0ca"},
+    {file = "pyinstrument-5.1.4-cp315-cp315-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl", hash = "sha256:30090c924724a933a45a5c762f9614b45d148232026e417b575b364b95338224"},
+    {file = "pyinstrument-5.1.4-cp315-cp315-musllinux_1_2_aarch64.whl", hash = "sha256:4bb5cea360ae96c69e1b7bea6b426f3e275e3e2c0fa386149aefcc28c000f525"},
+    {file = "pyinstrument-5.1.4-cp315-cp315-musllinux_1_2_x86_64.whl", hash = "sha256:5a334c4368d6b7d45cc6391a3aa6ad8c1cf2045cca3a8877e3c9566824f727b2"},
+    {file = "pyinstrument-5.1.4-cp315-cp315-win32.whl", hash = "sha256:9b726eb828dd765bce706a1c9a958b75b783da834763a58b1656a1aa20687417"},
+    {file = "pyinstrument-5.1.4-cp315-cp315-win_amd64.whl", hash = "sha256:0bff40f69ceba39e85986c00fec2f39bc5e69edfc02e35ce2557502abbbaeee7"},
+    {file = "pyinstrument-5.1.4-cp315-cp315t-macosx_10_15_universal2.whl", hash = "sha256:40e43963d9b703aced4118911180393321ac10130900eabeb7318ddd0df8c9a1"},
+    {file = "pyinstrument-5.1.4-cp315-cp315t-macosx_11_0_arm64.whl", hash = "sha256:ff1f75f37691047d2f35d30fea62e8484c458c3c744761a8cc23d57f70285687"},
+    {file = "pyinstrument-5.1.4-cp315-cp315t-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl", hash = "sha256:32203d6b688fba824bd1ea403838fce014fd11a8385883d79bad23cc7b15545f"},
+    {file = "pyinstrument-5.1.4-cp315-cp315t-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl", hash = "sha256:6ffce59f2692c2213e6ab928b82b2cdfcee2aca52a0387221836e42f8575b09c"},
+    {file = "pyinstrument-5.1.4-cp315-cp315t-musllinux_1_2_aarch64.whl", hash = "sha256:681c044ed04f92528ae4f5f062f9ad75523e7927b992e63edc6079bdc0f0bcb5"},
+    {file = "pyinstrument-5.1.4-cp315-cp315t-musllinux_1_2_x86_64.whl", hash = "sha256:379f301461a63ba3410cb2b8b6791464159125cab9a6ed80eec356fc28a96ce3"},
+    {file = "pyinstrument-5.1.4-cp315-cp315t-win32.whl", hash = "sha256:f6032d3eb52d519d53eb749d5ab438e07389ae31aaf75b4a5470d66e0c1c70df"},
+    {file = "pyinstrument-5.1.4-cp315-cp315t-win_amd64.whl", hash = "sha256:e8711dd792a90d612881d34490b90a59a9e08ab08edfe23634b2c69ec97c1e17"},
+    {file = "pyinstrument-5.1.4.tar.gz", hash = "sha256:131c424866d4aba7cf758a5f355cbb34eee6112f0f67cfb3d167e52c54874acb"},
 ]
 
 [[package]]
@@ -2318,17 +2319,6 @@ files = [
 ]
 
 [[package]]
-name = "setuptools"
-version = "69.5.1"
-requires_python = ">=3.8"
-summary = "Easily download, build, install, upgrade, and uninstall Python packages"
-groups = ["docs"]
-files = [
-    {file = "setuptools-69.5.1-py3-none-any.whl", hash = "sha256:c636ac361bc47580504644275c9ad802c50415c7522212252c033bd15f301f32"},
-    {file = "setuptools-69.5.1.tar.gz", hash = "sha256:6c1fccdac05a97e598fb0ae3bbed5904ccb317337a51139dcd51453611bbb987"},
-]
-
-[[package]]
 name = "shapely"
 version = "2.1.2"
 requires_python = ">=3.10"
@@ -2475,19 +2465,6 @@ files = [
 ]
 
 [[package]]
-name = "sphinx-comments"
-version = "0.0.3"
-summary = "Add comments and annotation to your documentation."
-groups = ["docs"]
-dependencies = [
-    "sphinx>=1.8",
-]
-files = [
-    {file = "sphinx-comments-0.0.3.tar.gz", hash = "sha256:00170afff27019fad08e421da1ae49c681831fb2759786f07c826e89ac94cf21"},
-    {file = "sphinx_comments-0.0.3-py3-none-any.whl", hash = "sha256:1e879b4e9bfa641467f83e3441ac4629225fc57c29995177d043252530c21d00"},
-]
-
-[[package]]
 name = "sphinx-copybutton"
 version = "0.5.2"
 requires_python = ">=3.7"
@@ -2502,94 +2479,6 @@ files = [
 ]
 
 [[package]]
-name = "sphinx-design"
-version = "0.5.0"
-requires_python = ">=3.8"
-summary = "A sphinx extension for designing beautiful, view size responsive web components."
-groups = ["docs"]
-dependencies = [
-    "sphinx<8,>=5",
-]
-files = [
-    {file = "sphinx_design-0.5.0-py3-none-any.whl", hash = "sha256:1af1267b4cea2eedd6724614f19dcc88fe2e15aff65d06b2f6252cee9c4f4c1e"},
-    {file = "sphinx_design-0.5.0.tar.gz", hash = "sha256:e8e513acea6f92d15c6de3b34e954458f245b8e761b45b63950f65373352ab00"},
-]
-
-[[package]]
-name = "sphinx-external-toc"
-version = "1.0.1"
-requires_python = ">=3.9"
-summary = "A sphinx extension that allows the site-map to be defined in a single YAML file."
-groups = ["docs"]
-dependencies = [
-    "click>=7.1",
-    "pyyaml",
-    "sphinx>=5",
-]
-files = [
-    {file = "sphinx_external_toc-1.0.1-py3-none-any.whl", hash = "sha256:d9e02d50731dee9697c1887e4f8b361e7b86d38241f0e66bd5a9f4096779646f"},
-    {file = "sphinx_external_toc-1.0.1.tar.gz", hash = "sha256:a7d2c63cc47ec688546443b28bc4ef466121827ef3dc7bb509de354bad4ea2e0"},
-]
-
-[[package]]
-name = "sphinx-jupyterbook-latex"
-version = "1.0.0"
-requires_python = ">=3.9"
-summary = "Latex specific features for jupyter book"
-groups = ["docs"]
-dependencies = [
-    "packaging",
-    "sphinx>=5",
-]
-files = [
-    {file = "sphinx_jupyterbook_latex-1.0.0-py3-none-any.whl", hash = "sha256:e0cd3e9e1c5af69136434e21a533343fdf013475c410a414d5b7b4922b4f3891"},
-    {file = "sphinx_jupyterbook_latex-1.0.0.tar.gz", hash = "sha256:f54c6674c13f1616f9a93443e98b9b5353f9fdda8e39b6ec552ccf0b3e5ffb62"},
-]
-
-[[package]]
-name = "sphinx-multitoc-numbering"
-version = "0.1.3"
-summary = "Supporting continuous HTML section numbering"
-groups = ["docs"]
-dependencies = [
-    "sphinx>=3",
-]
-files = [
-    {file = "sphinx-multitoc-numbering-0.1.3.tar.gz", hash = "sha256:c9607671ac511236fa5d61a7491c1031e700e8d498c9d2418e6c61d1251209ae"},
-    {file = "sphinx_multitoc_numbering-0.1.3-py3-none-any.whl", hash = "sha256:33d2e707a9b2b8ad636b3d4302e658a008025106fe0474046c651144c26d8514"},
-]
-
-[[package]]
-name = "sphinx-thebe"
-version = "0.3.1"
-requires_python = ">=3.8"
-summary = "Integrate interactive code blocks into your documentation with Thebe and Binder."
-groups = ["docs"]
-dependencies = [
-    "sphinx>=4",
-]
-files = [
-    {file = "sphinx_thebe-0.3.1-py3-none-any.whl", hash = "sha256:e7e7edee9f0d601c76bc70156c471e114939484b111dd8e74fe47ac88baffc52"},
-    {file = "sphinx_thebe-0.3.1.tar.gz", hash = "sha256:576047f45560e82f64aa5f15200b1eb094dcfe1c5b8f531a8a65bd208e25a493"},
-]
-
-[[package]]
-name = "sphinx-togglebutton"
-version = "0.3.2"
-summary = "Toggle page content and collapse admonitions in Sphinx."
-groups = ["docs"]
-dependencies = [
-    "docutils",
-    "setuptools",
-    "sphinx",
-    "wheel",
-]
-files = [
-    {file = "sphinx-togglebutton-0.3.2.tar.gz", hash = "sha256:ab0c8b366427b01e4c89802d5d078472c427fa6e9d12d521c34fa0442559dc7a"},
-    {file = "sphinx_togglebutton-0.3.2-py3-none-any.whl", hash = "sha256:9647ba7874b7d1e2d43413d8497153a85edc6ac95a3fea9a75ef9c1e08aaae2b"},
-]
-
-[[package]]
 name = "sphinxcontrib-applehelp"
 version = "1.0.8"
 requires_python = ">=3.9"
@@ -2598,23 +2487,6 @@ groups = ["docs"]
 files = [
     {file = "sphinxcontrib_applehelp-1.0.8-py3-none-any.whl", hash = "sha256:cb61eb0ec1b61f349e5cc36b2028e9e7ca765be05e49641c97241274753067b4"},
     {file = "sphinxcontrib_applehelp-1.0.8.tar.gz", hash = "sha256:c40a4f96f3776c4393d933412053962fac2b84f4c99a7982ba42e09576a70619"},
-]
-
-[[package]]
-name = "sphinxcontrib-bibtex"
-version = "2.6.2"
-requires_python = ">=3.7"
-summary = "Sphinx extension for BibTeX style citations."
-groups = ["docs"]
-dependencies = [
-    "Sphinx>=3.5",
-    "docutils!=0.18.*,!=0.19.*,>=0.8",
-    "pybtex-docutils>=1.0.0",
-    "pybtex>=0.24",
-]
-files = [
-    {file = "sphinxcontrib-bibtex-2.6.2.tar.gz", hash = "sha256:f487af694336f28bfb7d6a17070953a7d264bec43000a2379724274f5f8d70ae"},
-    {file = "sphinxcontrib_bibtex-2.6.2-py3-none-any.whl", hash = "sha256:10d45ebbb19207c5665396c9446f8012a79b8a538cb729f895b5910ab2d0b2da"},
 ]
 
 [[package]]
@@ -2681,6 +2553,20 @@ groups = ["docs"]
 files = [
     {file = "sphinxcontrib_serializinghtml-1.1.10-py3-none-any.whl", hash = "sha256:326369b8df80a7d2d8d7f99aa5ac577f51ea51556ed974e7716cfd4fca3f6cb7"},
     {file = "sphinxcontrib_serializinghtml-1.1.10.tar.gz", hash = "sha256:93f3f5dc458b91b192fe10c397e324f262cf163d79f3282c158e8436a2c4511f"},
+]
+
+[[package]]
+name = "sphinxext-opengraph"
+version = "0.13.0"
+requires_python = ">=3.9"
+summary = "Sphinx Extension to enable OGP support"
+groups = ["docs"]
+dependencies = [
+    "Sphinx>=6.0",
+]
+files = [
+    {file = "sphinxext_opengraph-0.13.0-py3-none-any.whl", hash = "sha256:936c07828edc9ad9a7b07908b29596dc84ed0b3ceaa77acdf51282d232d4d80e"},
+    {file = "sphinxext_opengraph-0.13.0.tar.gz", hash = "sha256:103335d08567ad8468faf1425f575e3b698e9621f9323949a6c8b96d9793e80b"},
 ]
 
 [[package]]
@@ -2982,17 +2868,6 @@ groups = ["dev", "docs", "visualisation"]
 files = [
     {file = "wcwidth-0.2.13-py2.py3-none-any.whl", hash = "sha256:3da69048e4540d84af32131829ff948f1e022c1c6bdb8d6102117aac784f6859"},
     {file = "wcwidth-0.2.13.tar.gz", hash = "sha256:72ea0c06399eb286d978fdedb6923a9eb47e1c486ce63e9b4e64fc18303972b5"},
-]
-
-[[package]]
-name = "wheel"
-version = "0.43.0"
-requires_python = ">=3.8"
-summary = "A built-package format for Python"
-groups = ["docs"]
-files = [
-    {file = "wheel-0.43.0-py3-none-any.whl", hash = "sha256:55c570405f142630c6b9f72fe09d9b67cf1477fcf543ae5b8dcb1f5b7377da81"},
-    {file = "wheel-0.43.0.tar.gz", hash = "sha256:465ef92c69fa5c5da2d1cf8ac40559a8c940886afcef87dcf14b9470862f1d85"},
 ]
 
 [[package]]
