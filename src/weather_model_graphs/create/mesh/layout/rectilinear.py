@@ -255,6 +255,7 @@ def create_multirange_2d_mesh_primitives(
         g.graph["level"] = lev
         # Store refinement factor so connectivity step can use it
         g.graph["interlevel_refinement_factor"] = interlevel_refinement_factor
+        g.graph["supports_grid_index_merge"] = True
         G_all_levels.append(g)
 
     return G_all_levels

@@ -132,9 +132,9 @@ def create_graphcast_graph(
         If True, the function returns a dict with m2g, m2m, and g2m as separate
         graphs. If False, returns one combined graph.
     crop_to_grid_nodes_convex_hull: bool, default False
-        Cropping the mesh to the convex hull of the grid coordinates is not yet
-        supported for this (flat multiscale) archetype: setting this to True
-        raises a ValueError.
+        If True, remove mesh nodes that lie more than one mesh node spacing
+        outside the convex hull of the grid coordinates, so the mesh does not
+        extend far beyond the region covered by the grid.
 
     Returns
     -------

@@ -248,6 +248,22 @@ class TestFlatMultiscaleFromCoordinates:
         G = create_flat_multiscale_from_coordinates(G_coords_list)
         assert isinstance(G, nx.DiGraph)
 
+    def test_internal_merge_metadata_not_exposed(self):
+        """Internal merge metadata should not leak into the final graph."""
+        xy = test_utils.create_fake_xy(N=30)
+        G_coords_list = create_multirange_2d_mesh_primitives(
+            max_num_levels=3,
+            xy=xy,
+            mesh_node_spacing=3,
+            interlevel_refinement_factor=3,
+        )
+
+        assert "supports_grid_index_merge" in G_coords_list[0].graph
+
+        G = create_flat_multiscale_from_coordinates(G_coords_list)
+
+        assert "supports_grid_index_merge" not in G.graph
+
     def test_pattern_argument(self):
         xy = test_utils.create_fake_xy(N=30)
         G_coords_list = create_multirange_2d_mesh_primitives(
@@ -274,6 +290,26 @@ class TestHierarchicalFromCoordinates:
         )
         G = create_hierarchical_from_coordinates(G_coords_list)
         assert isinstance(G, nx.DiGraph)
+
+    def test_internal_merge_metadata_not_exposed(self):
+        """Internal merge metadata should not leak into the hierarchical graph."""
+        xy = test_utils.create_fake_xy(N=30)
+        G_coords_list = create_multirange_2d_mesh_primitives(
+            max_num_levels=3,
+            xy=xy,
+            mesh_node_spacing=3,
+            interlevel_refinement_factor=3,
+        )
+
+        assert all(
+            "supports_grid_index_merge" in graph.graph for graph in G_coords_list
+        )
+
+        G = create_hierarchical_from_coordinates(G_coords_list)
+
+        assert "supports_grid_index_merge" not in G.graph
+        directions = {data.get("direction") for _, _, data in G.edges(data=True)}
+        assert {"same", "up", "down"}.issubset(directions)
 
     def test_has_up_down_same_edges(self):
         xy = test_utils.create_fake_xy(N=30)
@@ -1206,6 +1242,7 @@ class TestAPIEdgeCases:
                 mesh_node_spacing=3,
                 refinement_factor=3,
                 max_num_refinement_levels=3,
+                crop_to_grid_nodes_convex_hull=True,
             ),
             m2m_connectivity_kwargs=dict(
                 intra_level=dict(pattern="8-star"),
@@ -1219,6 +1256,9 @@ class TestAPIEdgeCases:
         assert "g2m" in components
         assert "m2m" in components
         assert "m2g" in components
+
+        for graph in components.values():
+            assert "supports_grid_index_merge" not in graph.graph
 
     def test_return_components_flat_multiscale(self):
         """return_components=True for flat_multiscale."""
