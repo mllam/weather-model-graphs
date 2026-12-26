@@ -164,3 +164,28 @@ def test_shallow_or_with_negation_documented(simple_graph):
     result = filter_graph(simple_graph, q, retain="none")
     # NOT (mesh OR grid) — no node matches either type so result should be empty
     assert len(result.nodes) == 0
+
+def _negation_graph():
+    """Graph from the bug report: two mesh and two grid nodes."""
+    graph = nx.DiGraph()
+    graph.add_node(1, type="mesh", pos=[5, 10])
+    graph.add_node(2, type="grid", pos=[20, 30])
+    graph.add_node(3, type="mesh", pos=[8, 12])
+    graph.add_node(4, type="grid", pos=[50, 60])
+    return graph
+
+
+def test_negated_child_in_and_tree():
+    """A negated child Q inside an AND keeps its negation."""
+    graph = _negation_graph()
+    q = Q(**{"node__type": "mesh"}) & ~Q(**{"node__pos[0]__gt": 6})
+    result = filter_graph(graph, q, retain="none")
+    assert sorted(result.nodes) == [1]
+
+
+def test_negated_child_in_or_tree():
+    """A negated child Q inside an OR keeps its negation."""
+    graph = _negation_graph()
+    q = ~Q(**{"node__type": "mesh"}) | Q(**{"node__pos[0]__gt": 40})
+    result = filter_graph(graph, q, retain="none")
+    assert sorted(result.nodes) == [2, 4]

@@ -269,7 +269,6 @@ def _split_q_by_prefix(q: "Q") -> "dict[str, Q]":
                     if prefix not in rewritten:
                         new_q = Q()
                         new_q.connector = node_q.connector
-                        new_q.negated = child.negated
                         new_q.children = []
                         rewritten[prefix] = new_q
                     rewritten[prefix].children.append(child_subtree)
@@ -289,20 +288,25 @@ def _split_q_by_prefix(q: "Q") -> "dict[str, Q]":
                 if prefix not in rewritten:
                     new_q = Q()
                     new_q.connector = node_q.connector
-                    new_q.negated = False
                     new_q.children = []
                     rewritten[prefix] = new_q
                 rewritten[prefix].children.append(stripped)
+        if node_q.negated:
+            # This node's negation applies to everything its children produced,
+            # so wrap the combined subtree instead of overwriting a flag that a
+            # nested negation may already have set.
+            for prefix, subtree in rewritten.items():
+                wrapper = Q()
+                wrapper.connector = "AND"
+                wrapper.negated = True
+                wrapper.children = [subtree]
+                rewritten[prefix] = wrapper
         return rewritten
 
     result = _walk(q)
 
     if not result:
         raise ValueError("Q args must contain at least one 'node__' or 'edge__' key.")
-
-    # Apply root-level negation to each split subtree root
-    for split_q in result.values():
-        split_q.negated = q.negated
 
     return result
 
