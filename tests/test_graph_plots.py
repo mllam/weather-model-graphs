@@ -1,11 +1,32 @@
 import tempfile
 
 import matplotlib.pyplot as plt
+import networkx as nx
 import numpy as np
 import pytest
 
 import tests.utils as test_utils
 import weather_model_graphs as wmg
+
+
+def test_named_node_colormap_in_legend():
+    """A named colormap should color both the nodes and their legend markers."""
+    graph = nx.DiGraph()
+    graph.add_node(0, pos=(0, 0), level=0)
+    graph.add_node(1, pos=(1, 0), level=1)
+    graph.add_edge(0, 1)
+
+    fig, ax = plt.subplots()
+    try:
+        wmg.visualise.nx_draw_with_pos_and_attr(
+            graph, ax=ax, node_color_attr="level", cmap="plasma"
+        )
+        fig.canvas.draw()
+        markers = [line.get_markerfacecolor() for line in ax.get_legend().get_lines()]
+        np.testing.assert_allclose(markers, plt.get_cmap("plasma")([0.0, 1.0]))
+        np.testing.assert_allclose(ax.collections[0].get_facecolors(), markers)
+    finally:
+        plt.close(fig)
 
 
 def test_plot():

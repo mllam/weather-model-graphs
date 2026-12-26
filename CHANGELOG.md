@@ -35,6 +35,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixes
 
+- Resolve named node colormaps such as `"plasma"` before drawing the legend
+  in `nx_draw_with_pos_and_attr`. @xhml-tangf
 - Fix `IndexError` in `connect_nodes_across_graphs` with `nearest_neighbours`
   when `max_num_neighbours` exceeds the number of source nodes; the number of
   neighbours is now clamped to the number of source nodes, with a warning
