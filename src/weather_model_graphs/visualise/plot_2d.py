@@ -164,6 +164,8 @@ def nx_draw_with_pos_and_attr(
                 kwargs["cmap"] = plt.get_cmap("tab20")
             else:
                 kwargs["cmap"] = plt.get_cmap("viridis")
+        elif isinstance(kwargs["cmap"], str):
+            kwargs["cmap"] = plt.get_cmap(kwargs["cmap"])
         kwargs["node_color"] = node_attr_vals["values"]
         kwargs["vmin"] = min(node_attr_vals["values"])
         kwargs["vmax"] = max(node_attr_vals["values"])
