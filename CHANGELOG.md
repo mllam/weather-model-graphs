@@ -62,6 +62,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   documented as optional. Omitting it now creates as many levels as the domain
   allows. The archetypes were unaffected as they always pass the argument.
   [\#92](https://github.com/mllam/weather-model-graphs/pull/92), @prajwal-tech07
+- Limit `torch` to below 2.16 in the `pytorch` extra, because `torch-geometric`
+  2.8.1 calls `torch.jit.script`, which `torch` 2.16.0 no longer exposes.
+  [\#175](https://github.com/mllam/weather-model-graphs/issues/175), @rathoreanshika2408
 
 ### Maintenance
 
