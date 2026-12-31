@@ -38,6 +38,22 @@ def _assert_edge_attrs_valid(G, G_source, G_target):
         ), f"Edge ({u},{v}): vdiff={data['vdiff']}, expected={expected_vdiff}"
 
 
+@pytest.mark.parametrize(
+    "method, kwargs",
+    [
+        ("nearest_neighbour", {}),
+        ("nearest_neighbours", {"max_num_neighbours": 4}),
+        ("within_radius", {"max_dist": 1.5}),
+        ("containing_rectangle", {}),
+    ],
+)
+def test_empty_target_keeps_source_nodes_without_edges(method, kwargs):
+    source, target = _make_source_target()
+    graph = connect_nodes_across_graphs(source, target.subgraph([]), method, **kwargs)
+    assert set(graph) == set(source)
+    assert graph.number_of_edges() == 0
+
+
 def test_nearest_neighbour_one_edge_per_target():
     source, target = _make_source_target()
     G = connect_nodes_across_graphs(source, target, method="nearest_neighbour")
