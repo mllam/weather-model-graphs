@@ -543,7 +543,11 @@ def connect_nodes_across_graphs(
     xy_source = np.array([G_source.nodes[n]["pos"] for n in source_nodes_list])
     kdt_s = scipy.spatial.KDTree(xy_source)
 
-    xy_target_all = np.array([G_target.nodes[n]["pos"] for n in target_nodes_list])
+    if target_nodes_list:
+        xy_target_all = np.array([G_target.nodes[n]["pos"] for n in target_nodes_list])
+    else:
+        # An all-false decode mask still needs a (0, n_dims) query for KDTree.
+        xy_target_all = xy_source[:0]
     N_target = len(target_nodes_list)
 
     # Validate arguments and run batch KDTree query for the chosen method.
