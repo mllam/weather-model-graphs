@@ -9,6 +9,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Add `graph_diagnostics` for component counts, isolates and directed
+  degree histograms ([#108](https://github.com/mllam/weather-model-graphs/issues/108)), @Ritesh080.
+
 - Add public `weather_model_graphs.create.MESH_LAYOUT_OPTIONS` constant listing the
   supported `mesh_layout` names, so downstream tools (e.g. neural-lam's
   `create_graph_with_wmg` CLI) can populate their layout choices without

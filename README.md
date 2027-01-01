@@ -95,6 +95,17 @@ for component, graph in graph_components.items():
     wmg.save.to_pyg(graph=graph, name=component, output_directory=".")
 ```
 
+## Inspect connectivity and degree distributions
+
+Use `from weather_model_graphs.diagnostics import graph_diagnostics` and
+call `graph_diagnostics(graph)` on the directed graph above, or pass an
+individual component such as `graph_components["g2m"]`. The result reports
+`weak_components` (ignoring edge directions), `strong_components` (mutual
+reachability), and `isolated_nodes`. For example,
+`summary = graph_diagnostics(graph)` followed by
+`summary.out_degree_counts.get(0, 0)` counts nodes without outgoing edges.
+A node with incoming edges only is a sink, not an isolate.
+
 # Documentation
 
 The documentation is built using [Jupyter Book](https://jupyterbook.org/intro.html) and can be found at [https://mllam.github.io/weather-model-graphs](https://mllam.github.io/weather-model-graphs). This includes background on graph-based weather models, the design principles of `weather-model-graphs` and how to use it to create your own graph architectures.

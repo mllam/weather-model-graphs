@@ -1,6 +1,10 @@
 """
 Diagnostics and safety checks for graph connectivity during mesh generation.
 """
+
+from collections import Counter
+from dataclasses import dataclass
+
 import networkx as nx
 
 
@@ -58,3 +62,35 @@ def check_graph_consistency(
             f"{disconnected_count} grid node(s) are not connected to any mesh nodes in the g2m graph. "
             "This usually happens if the connection radius is too small or the mesh resolution is too sparse."
         )
+
+
+@dataclass
+class GraphDiagnostics:
+    """Component counts and degree histograms for a directed graph.
+
+    Each histogram maps a degree to the number of nodes with that degree.
+    Isolated nodes contribute to both zero-degree bins.
+    """
+
+    weak_components: int
+    strong_components: int
+    isolated_nodes: int
+    in_degree_counts: dict[int, int]
+    out_degree_counts: dict[int, int]
+
+
+def graph_diagnostics(graph: nx.DiGraph) -> GraphDiagnostics:
+    """Summarise a merged graph or one directed component without modifying it.
+
+    Weak components ignore edge directions. Strong components require
+    paths in both directions. Both counts are zero for an empty graph.
+    Unlike check_graph_consistency, this reports disconnected regions
+    without rejecting the graph.
+    """
+    return GraphDiagnostics(
+        weak_components=nx.number_weakly_connected_components(graph),
+        strong_components=nx.number_strongly_connected_components(graph),
+        isolated_nodes=nx.number_of_isolates(graph),
+        in_degree_counts=dict(Counter(d for _, d in graph.in_degree())),
+        out_degree_counts=dict(Counter(d for _, d in graph.out_degree())),
+    )
